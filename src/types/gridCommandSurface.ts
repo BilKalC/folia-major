@@ -1,4 +1,4 @@
-import type { LocalSongFolderSortDirection, LocalSongFolderSortField } from '../utils/localSongSorting';
+import type { CollectionTrackSortField, LocalSongFolderSortDirection } from '../utils/localSongSorting';
 
 // src/types/gridCommandSurface.ts
 // What the command palette is allowed to ask of the track grid currently on screen.
@@ -16,6 +16,8 @@ export type GridSurfaceActionId =
     | 'sort-file-name'
     | 'sort-modified-date'
     | 'sort-album-track'
+    | 'sort-date-added'
+    | 'sort-title'
     | 'sort-toggle-direction'
     | 'toggle-info-panel'
     | 'toggle-track-list'
@@ -42,7 +44,7 @@ export type GridSurfaceState = {
     /** How many songs `play-filtered` / `shuffle-play-filtered` / `enqueue-filtered` / `collect-filtered` would act on right now. */
     filteredTrackCount: number;
     isFilterActive: boolean;
-    sortField: LocalSongFolderSortField;
+    sortField: CollectionTrackSortField;
     sortDirection: LocalSongFolderSortDirection;
     isInfoPanelOpen: boolean;
     isTrackListOpen: boolean;

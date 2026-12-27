@@ -132,6 +132,17 @@ export const BravaisSeamCollectionMeta: React.FC<{ collection: BravaisSeamCollec
                     ))}
                 </div>
             )}
+            {collection.sortModes && (
+                <div className="bravais-seam-daily-modes" role="group" aria-label={collection.sortModes.ariaLabel} data-bravais-sort-modes>
+                    {collection.sortModes.items.map(item => (
+                        <button key={item.id} type="button" className={`bravais-seam-daily-mode${item.active ? ' is-active' : ''}`}
+                            data-bravais-seam-action={`sort-mode-${item.id}`} aria-pressed={item.active}
+                            onClick={item.active ? undefined : item.run}>
+                            {item.label}
+                        </button>
+                    ))}
+                </div>
+            )}
             {daily?.style && (
                 <button type="button" className="bravais-seam-daily-style" data-bravais-seam-action="daily-style" disabled={daily.disabled}
                     title={daily.style.title} aria-label={daily.style.title} onClick={daily.style.onOpen}>
@@ -215,70 +226,70 @@ export const BravaisSeamCollectionMenu: React.FC<{
     return (
         <>
             <div ref={anchorRef} className="bravais-seam-more-anchor" onKeyDown={onKeyDown}>
-            <div ref={stripRef} className="bravais-seam-actions is-quick" data-bravais-seam-quick={slots ?? undefined}>
-                {subscribe && <BravaisSeamStar subscribe={subscribe} />}
-                {listLabel && (
-                    <button type="button" className={cellClassName} data-bravais-seam-action="list" onClick={onOpenList}
-                        aria-label={listLabel} title={listLabel}>
-                        <List aria-hidden />
-                    </button>
-                )}
-                {plan.promoted.map(item => {
-                    const Icon = item.busy ? quickBusyIcon(item.icon ?? MoreHorizontal) : item.icon ?? MoreHorizontal;
-                    return (
-                        <button key={item.id} type="button" className={`${cellClassName}${item.danger ? ' is-danger' : ''}`} data-bravais-seam-action={item.id}
-                            data-bravais-seam-quick-item disabled={item.disabled} aria-label={item.label} title={item.label} onClick={() => {
-                                setIsOpen(false);
-                                item.run();
-                            }}>
-                            <Icon aria-hidden className={item.busy ? 'animate-spin' : undefined} />
+                <div ref={stripRef} className="bravais-seam-actions is-quick" data-bravais-seam-quick={slots ?? undefined}>
+                    {subscribe && <BravaisSeamStar subscribe={subscribe} />}
+                    {listLabel && (
+                        <button type="button" className={cellClassName} data-bravais-seam-action="list" onClick={onOpenList}
+                            aria-label={listLabel} title={listLabel}>
+                            <List aria-hidden />
                         </button>
-                    );
-                })}
-                {hasMenu && (
-                    <button type="button" className={`${cellClassName}${menuOpen ? ' is-pressed' : ''}`} data-bravais-seam-action="more"
-                        aria-haspopup="menu" aria-expanded={menuOpen} aria-label={moreLabel} title={moreLabel}
-                        onClick={() => setIsOpen(open => !open)}>
-                        <MoreHorizontal aria-hidden />
-                    </button>
-                )}
-            </div>
-            <AnimatePresence>
-                {menuOpen && (
-                    <motion.div key="menu" className="bravais-seam-menu" role="menu" data-bravais-seam-menu {...pop}>
-                        {items.map(item => (
-                            <button
-                                key={item.id}
-                                type="button"
-                                role="menuitem"
-                                className={item.danger ? 'is-danger' : undefined}
-                                disabled={item.disabled}
-                                data-bravais-seam-action={item.id}
-                                onClick={() => {
+                    )}
+                    {plan.promoted.map(item => {
+                        const Icon = item.busy ? quickBusyIcon(item.icon ?? MoreHorizontal) : item.icon ?? MoreHorizontal;
+                        return (
+                            <button key={item.id} type="button" className={`${cellClassName}${item.danger ? ' is-danger' : ''}`} data-bravais-seam-action={item.id}
+                                data-bravais-seam-quick-item disabled={item.disabled} aria-label={item.label} title={item.label} onClick={() => {
                                     setIsOpen(false);
                                     item.run();
-                                }}
-                            >
-                                {item.label}
+                                }}>
+                                <Icon aria-hidden className={item.busy ? 'animate-spin' : undefined} />
                             </button>
-                        ))}
-                        {fold && items.length > 0 && <div className="bravais-seam-menu-rule" role="separator" />}
-                        {fold && (
-                            <button
-                                type="button"
-                                role="menuitem"
-                                data-bravais-seam-action="hide"
-                                onClick={() => {
-                                    setIsOpen(false);
-                                    fold.run();
-                                }}
-                            >
-                                {fold.label}
-                            </button>
-                        )}
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                        );
+                    })}
+                    {hasMenu && (
+                        <button type="button" className={`${cellClassName}${menuOpen ? ' is-pressed' : ''}`} data-bravais-seam-action="more"
+                            aria-haspopup="menu" aria-expanded={menuOpen} aria-label={moreLabel} title={moreLabel}
+                            onClick={() => setIsOpen(open => !open)}>
+                            <MoreHorizontal aria-hidden />
+                        </button>
+                    )}
+                </div>
+                <AnimatePresence>
+                    {menuOpen && (
+                        <motion.div key="menu" className="bravais-seam-menu" role="menu" data-bravais-seam-menu {...pop}>
+                            {items.map(item => (
+                                <button
+                                    key={item.id}
+                                    type="button"
+                                    role="menuitem"
+                                    className={item.danger ? 'is-danger' : undefined}
+                                    disabled={item.disabled}
+                                    data-bravais-seam-action={item.id}
+                                    onClick={() => {
+                                        setIsOpen(false);
+                                        item.run();
+                                    }}
+                                >
+                                    {item.label}
+                                </button>
+                            ))}
+                            {fold && items.length > 0 && <div className="bravais-seam-menu-rule" role="separator" />}
+                            {fold && (
+                                <button
+                                    type="button"
+                                    role="menuitem"
+                                    data-bravais-seam-action="hide"
+                                    onClick={() => {
+                                        setIsOpen(false);
+                                        fold.run();
+                                    }}
+                                >
+                                    {fold.label}
+                                </button>
+                            )}
+                        </motion.div>
+                    )}
+                </AnimatePresence>
             </div>
             <AnimatePresence initial={false}>
                 {collection?.notice && (

@@ -117,6 +117,7 @@ describe('the two actions on the command surface', () => {
             filteredTrackCount: 3,
             isFilterActive: false,
             supportsLocalTrackSorting: false,
+            supportsOnlineTrackSorting: false,
             sortField: 'fileName',
             sortDirection: 'asc',
             setSortField: vi.fn(),

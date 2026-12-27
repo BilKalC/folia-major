@@ -1,10 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Line, SongResult, Theme } from '@/types';
 import { fromFoliumLines, toFoliumLines, toFoliumPlaybackFailureReason, toFoliumSong, toFoliumTheme } from '@/mods/folium/dto';
 import type { OnlineFailureCaseId } from '@/types/onlineMusic';
 import { FOLIUM_LYRICS_HELPERS, FOLIUM_THEME_HELPERS } from '@/mods/folium/sharedHelpers';
 import { buildLineRenderHints, getLineRenderEndTime, getLineRenderHints } from '@/utils/lyrics/renderHints';
 import { resolveThemeFontStack } from '@/utils/fontStacks';
+import { toHostCollection, toSourceCollection } from '@/mods/folium/registries/sourceDtos';
+import { buildCatalog } from '@/mods/folium/registries/sourceAdapter/catalog';
+import { createSourceAdapterKit } from '@/mods/folium/registries/sourceAdapter/kit';
+import { createFoliumSourceTextBook } from '@/mods/folium/registries/sourceText';
+import type { FoliumSourceCatalog, FoliumSourceCollection } from '@/mods/folium/sources/contract';
 
 // test/unit/mod-system/foliumDto.test.ts
 // The DTO projections are the only place that knows host types and Folium
@@ -267,5 +272,44 @@ describe('toFoliumPlaybackFailureReason', () => {
         expect(toFoliumPlaybackFailureReason(null)).toBe('unknown');
         expect(toFoliumPlaybackFailureReason(undefined)).toBe('unknown');
         expect(toFoliumPlaybackFailureReason('brand-new-reason' as OnlineFailureCaseId)).toBe('unknown');
+    });
+});
+
+describe('collection track-sort DTO fields', () => {
+    it('maps tracksSortable from a source collection to the host and omits non-true values', () => {
+        const sortable = toHostCollection('appleMusic', { id: 'library-songs', type: 'playlist', name: 'Songs', tracksSortable: true });
+        expect(sortable.tracksSortable).toBe(true);
+        const plain = toHostCollection('appleMusic', { id: 'p1', type: 'playlist', name: 'Plain', tracksSortable: false });
+        expect('tracksSortable' in plain).toBe(false);
+    });
+
+    it('passes tracksSortable and tracksSort from a host collection to the source DTO', () => {
+        const dto = toSourceCollection({
+            providerId: 'appleMusic', id: 'library-songs', name: 'Songs', type: 'playlist',
+            tracksSortable: true, tracksSort: 'title',
+        });
+        expect(dto.tracksSortable).toBe(true);
+        expect(dto.tracksSort).toBe('title');
+        const plain = toSourceCollection({ providerId: 'appleMusic', id: 'p1', name: 'Plain', type: 'playlist' });
+        expect('tracksSort' in plain).toBe(false);
+        expect('tracksSortable' in plain).toBe(false);
+    });
+
+    it('forwards the host collection tracksSort through catalog adapter to getPlaylistTracks', async () => {
+        const getPlaylistTracks = vi.fn<(id: string, limit: number, offset: number, collection?: FoliumSourceCollection) => Promise<{
+            items: never[]; nextOffset: number; hasMore: boolean; total: number;
+        }>>(async () => ({ items: [], nextOffset: 20, hasMore: false, total: 0 }));
+        const catalog: FoliumSourceCatalog = { getPlaylistTracks };
+        const kit = createSourceAdapterKit({
+            modId: 'mod-a', hostId: 'folium.mod-a.s', text: createFoliumSourceTextBook('mod-a', 'folium.mod-a.s'), tells: new Set(),
+        });
+        const adapted = buildCatalog(kit, catalog);
+        await adapted.getPlaylistTracks?.('library-songs', 20, 0, {
+            providerId: 'appleMusic', id: 'library-songs', name: 'Songs', type: 'playlist',
+            tracksSortable: true, tracksSort: 'title',
+        });
+        expect(getPlaylistTracks).toHaveBeenCalledTimes(1);
+        expect(getPlaylistTracks.mock.calls[0]?.[0]).toBe('library-songs');
+        expect(getPlaylistTracks.mock.calls[0]?.[3]).toMatchObject({ tracksSortable: true, tracksSort: 'title' });
     });
 });

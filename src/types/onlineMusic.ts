@@ -11,6 +11,9 @@ export type OnlineProviderId = 'netease' | (string & {});
 export type AudioQualityPreference = 'standard' | 'high' | 'ultra' | 'lossless' | 'hires';
 export type ProviderCatalogEntityKind = 'album' | 'artist' | 'playlist';
 
+/** A provider-neutral sort hint for collections whose upstream can order itself. */
+export type CollectionTracksSortField = 'dateAdded' | 'title';
+
 export interface ProviderCatalogRef {
     providerId: OnlineProviderId;
     kind: ProviderCatalogEntityKind;
@@ -250,6 +253,10 @@ export interface ProviderCollection {
     updatedAt?: number;
     tracksUpdatedAt?: number;
     isLiked?: boolean;
+    /** The provider can order this collection's tracks itself; the UI may set `tracksSort`. */
+    tracksSortable?: boolean;
+    /** The order the provider was asked for; only `tracksSortable` collections honour it. */
+    tracksSort?: CollectionTracksSortField;
     providerData?: Record<string, JsonValue>;
 }
 
@@ -931,6 +938,10 @@ export interface OnlineLibraryProvider {
 export interface OnlineCatalogProvider {
     canResolveSongCatalogRefs?(song: UnifiedSong): boolean;
     resolveSongCatalogRefs?(song: UnifiedSong): Promise<UnifiedSong>;
+    /**
+     * `sort` is a hint a provider may act on or ignore. Folia only names a field, never a
+     * direction; the provider's own order remains the fallback.
+     */
     getPlaylistTracks?(id: MediaId, limit: number, offset: number, collection?: ProviderCollection): Promise<ProviderPage<UnifiedSong>>;
     getPlaylistDetail?(id: MediaId, collection?: ProviderCollection): Promise<ProviderCollection | null>;
     getCloudTracks?(limit: number, offset: number, collection?: ProviderCollection): Promise<ProviderPage<UnifiedSong>>;

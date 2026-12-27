@@ -17,6 +17,8 @@ import type {
 import type { LibraryDeclaredActions, LibraryHomeActionId } from '../../core/suite/suite.contract';
 import type { LibraryAccountController } from '../../core/account/account.contract';
 import { isPersonalFmCard } from '../../core/home/homeCards';
+import { ONLINE_ALL_SONGS_COLLECTION_ID } from '../../core/home/homeSpecialCards';
+import type { BravaisHomeSection } from './bravaisHomeModels';
 import { resolveLocalHomeActions, type LocalHomeRow } from '../../core/home/localHomeModel';
 import { isNavidromeHomeSection, resolveNavidromeCollectionType } from '../../core/home/navidrome/navidromeHomeModel';
 import type { LibraryHomeOnlineList } from '../../core/home/online/useLibraryHomeOnline';
@@ -108,6 +110,44 @@ export const BravaisHomeOnline: React.FC<BravaisHomeSourceCommonProps & {
         const { homeActions: actions, providerId, onOpenGridView: open } = latest.current;
         void actions.openOnlineCard(card, providerId, open);
     }, []);
+    // 目录末尾固定追加「全部歌曲」（点了直接打开上游的全部歌曲集合，不换当前页签）；
+    // 歌单列表里有上游的这张虚拟卡才出现。侧栏「直达」也带上它，不限当前页签。
+    const allSongsCollection = useMemo(
+        () => online.collections.find(item => item.type === 'playlist' && item.id === ONLINE_ALL_SONGS_COLLECTION_ID),
+        [online.collections],
+    );
+    const onlineSections = useMemo<readonly BravaisHomeSection[] | undefined>(() => {
+        if (!allSongsCollection || !common.chrome.onlineSections) return common.chrome.onlineSections;
+        return [
+            ...common.chrome.onlineSections,
+            {
+                key: `${ONLINE_ALL_SONGS_COLLECTION_ID}:jump`,
+                label: t('libraryBravaisHome.special.all-songs'),
+                active: false,
+            },
+        ];
+    }, [allSongsCollection, common.chrome.onlineSections, t]);
+    const onSelectOnlineSection = useMemo(() => (key: string) => {
+        if (key === `${ONLINE_ALL_SONGS_COLLECTION_ID}:jump`) {
+            if (allSongsCollection) {
+                onOpen({ id: allSongsCollection.id, name: allSongsCollection.name, type: allSongsCollection.type, raw: allSongsCollection });
+            }
+            return;
+        }
+        common.chrome.onSelectOnlineSection(key);
+    }, [allSongsCollection, common.chrome, onOpen]);
+    const shortcutCards = useMemo<LibraryHomeCard[]>(() => {
+        if (!allSongsCollection) return list.items;
+        const rest = list.items.filter(card => card.id !== ONLINE_ALL_SONGS_COLLECTION_ID);
+        return [...rest, {
+            id: allSongsCollection.id,
+            name: allSongsCollection.name,
+            coverUrl: allSongsCollection.coverUrl,
+            trackCount: allSongsCollection.trackCount,
+            type: allSongsCollection.type,
+            raw: allSongsCollection,
+        }];
+    }, [allSongsCollection, list.items]);
     return (
         <BravaisHomeDirectory
             {...common}
@@ -119,12 +159,13 @@ export const BravaisHomeOnline: React.FC<BravaisHomeSourceCommonProps & {
             emptyMessage={emptyMessage}
             wallHint={wallHint}
             meta={online.providerLabel}
-            sections={common.chrome.onlineSections}
-            onSelectSection={common.chrome.onSelectOnlineSection}
+            sections={onlineSections}
+            onSelectSection={onSelectOnlineSection}
             account={account}
             panelTitle={list.title}
             onOpen={onOpen}
             isDirect={isPersonalFmCard}
+            shortcutCards={showList ? shortcutCards : undefined}
         />
     );
 };

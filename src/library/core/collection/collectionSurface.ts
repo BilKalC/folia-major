@@ -1,5 +1,5 @@
 import type { GridSurfaceActionId, GridSurfaceState } from '../../../types/gridCommandSurface';
-import type { LocalSongFolderSortDirection, LocalSongFolderSortField } from '../../../utils/localSongSorting';
+import type { CollectionTrackSortField, LocalSongFolderSortDirection } from '../../../utils/localSongSorting';
 import type { CollectionMutationController, CollectionMutationSnapshot } from './mutations/mutations.contract';
 import type { LibraryActionId, LibraryDeclaredActions } from '../suite/suite.contract';
 
@@ -23,6 +23,8 @@ import type { LibraryActionId, LibraryDeclaredActions } from '../suite/suite.con
 export type CoreSurfaceParams = {
     /** Branch gating — mirrors the conditions the matching buttons render under. */
     supportsLocalTrackSorting: boolean;
+    /** An online collection the provider can itself reorder. */
+    supportsOnlineTrackSorting: boolean;
     canResyncFolder: boolean;
     canResyncAllFolders: boolean;
     canOrganizeSongInfo: boolean;
@@ -51,7 +53,7 @@ export type CoreSurfaceParams = {
 
     filteredTrackCount: number;
     isFilterActive: boolean;
-    sortField: LocalSongFolderSortField;
+    sortField: CollectionTrackSortField;
     sortDirection: LocalSongFolderSortDirection;
 
     playFiltered: () => void;
@@ -60,7 +62,7 @@ export type CoreSurfaceParams = {
     enqueueFiltered: () => void;
     /** 收进速记簿；没有时（宿主没给 collectTracks）不发布 collect-filtered。 */
     collectFiltered?: () => void;
-    setSortField: (field: LocalSongFolderSortField) => void;
+    setSortField: (field: CollectionTrackSortField) => void;
     setSortDirection: (direction: LocalSongFolderSortDirection) => void;
     resyncFolder: () => void;
     resyncAllFolders: () => void;
@@ -103,9 +105,10 @@ export type CoreSurfaceInputs = {
     filteredTrackCount: number;
     isFilterActive: boolean;
     supportsLocalTrackSorting: boolean;
-    sortField: LocalSongFolderSortField;
+    supportsOnlineTrackSorting: boolean;
+    sortField: CollectionTrackSortField;
     sortDirection: LocalSongFolderSortDirection;
-    setSortField: (field: LocalSongFolderSortField) => void;
+    setSortField: (field: CollectionTrackSortField) => void;
     setSortDirection: (direction: LocalSongFolderSortDirection) => void;
 
     /** 重新拉取此刻可用（useCollectionActions 的 capabilities.reload.enabled）。 */
@@ -158,6 +161,7 @@ export const buildCoreSurfaceParams = (
         declaredActions: inputs.declaredActions,
 
         supportsLocalTrackSorting: inputs.supportsLocalTrackSorting,
+        supportsOnlineTrackSorting: inputs.supportsOnlineTrackSorting,
         canReloadOnlineCollection: inputs.canReloadOnlineCollection,
         canResyncFolder: hasController && capabilities.resyncFolder.supported,
         canResyncAllFolders: hasController && capabilities.resyncAllFolders.supported,
@@ -210,6 +214,8 @@ export const GRID_SURFACE_ACTION_SOURCES: Readonly<Record<GridSurfaceActionId, {
     'sort-file-name': { action: 'sort' },
     'sort-modified-date': { action: 'sort' },
     'sort-album-track': { action: 'sort' },
+    'sort-date-added': { action: 'sort' },
+    'sort-title': { action: 'sort' },
     'sort-toggle-direction': { action: 'sort' },
     'toggle-info-panel': { extra: 'toggle-info-panel' },
     'toggle-track-list': { extra: 'toggle-track-list' },
@@ -233,10 +239,12 @@ export const isGridSurfaceActionDeclared = (action: GridSurfaceActionId, declare
     return 'action' in source ? declared.actions.includes(source.action) : declared.extraActions.includes(source.extra);
 };
 
-const SORT_FIELD_BY_ACTION: Partial<Record<GridSurfaceActionId, LocalSongFolderSortField>> = {
+const SORT_FIELD_BY_ACTION: Partial<Record<GridSurfaceActionId, CollectionTrackSortField>> = {
     'sort-file-name': 'fileName',
     'sort-modified-date': 'fileLastModified',
     'sort-album-track': 'albumTrack',
+    'sort-date-added': 'dateAdded',
+    'sort-title': 'title',
 };
 
 export const buildGridSurfaceState = (params: GridSurfaceParams): GridSurfaceState => {
@@ -249,8 +257,14 @@ export const buildGridSurfaceState = (params: GridSurfaceParams): GridSurfaceSta
         if (params.shufflePlayFiltered) availableActions.push('shuffle-play-filtered');
         if (params.collectFiltered) availableActions.push('collect-filtered');
     }
-    if (params.supportsLocalTrackSorting) {
-        availableActions.push('sort-file-name', 'sort-modified-date', 'sort-album-track', 'sort-toggle-direction');
+    if (params.supportsLocalTrackSorting || params.supportsOnlineTrackSorting) {
+        availableActions.push(
+            ...(params.supportsLocalTrackSorting
+                ? ['sort-file-name', 'sort-modified-date', 'sort-album-track'] as GridSurfaceActionId[]
+                : ['sort-date-added', 'sort-title'] as GridSurfaceActionId[]),
+        );
+        // The provider's sort request has no direction parameter, so the toggle belongs to the local view.
+        if (params.supportsLocalTrackSorting) availableActions.push('sort-toggle-direction');
     }
     if (params.hasInfoPanel) {
         availableActions.push('toggle-info-panel');

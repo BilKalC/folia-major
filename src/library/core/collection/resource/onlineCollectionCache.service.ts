@@ -15,13 +15,15 @@ import type { CollectionSyncPage } from './onlineCollectionSync.service';
 // 在线集合曲目的本地缓存：键怎么拼、读回来怎么解析、什么时候算有效。原先散在 GridView 里。
 //
 // 键的前缀 `playlist_tracks_` 不能动：歌词导出靠它找曲目名，缓存分类与清理按它归类，加入歌单
-// 后也按这个键作废。歌单的键保持原样；其余类型（专辑、每日推荐……）在 id 前加上类型，
+// 后也按这个键作废。歌单的键保持原样；声明了上游排序的集合按非默认顺序在键尾追加顺序（如 `_title`），
+// 默认顺序沿用原键，避免切换排序后读到旧顺序的快照。其余类型（专辑、每日推荐……）在 id 前加上类型，
 // 否则同一个 provider 下专辑与歌单同 id 时会互相覆盖。专辑没有曲目更新时间，原本就从不命中
 // 缓存，换键不丢任何东西。
 
 export const ONLINE_TRACKS_CACHE_SCHEMA_VERSION = COLLECTION_TRACK_SNAPSHOT_SCHEMA_VERSION;
 
 type OnlineTracksCacheIdentity = Pick<OnlineGridViewCollectionDescriptor, 'providerId' | 'type' | 'id'>;
+type OnlineTracksCacheOrderIdentity = OnlineTracksCacheIdentity & Partial<Pick<OnlineGridViewCollectionDescriptor, 'tracksSort'>>;
 
 export type OnlineTracksCacheEntry = {
     tracks: SongResult[];
@@ -37,19 +39,19 @@ export type OnlineTracksCacheProgress = Pick<CollectionSyncPage<SongResult>, 'ne
 
 /** 缓存键的 provider 内部分（不含 provider 命名空间）。 */
 export const resolveOnlineTracksCacheSuffix = (
-    collection: Pick<OnlineTracksCacheIdentity, 'type' | 'id'>,
+    collection: Pick<OnlineTracksCacheOrderIdentity, 'type' | 'id' | 'tracksSort'>,
     currentUserId?: MediaId | null,
 ): string => {
     if (isCloudDriveCollection(collection)) {
         return `playlist_tracks_cloud_${currentUserId ?? 'anonymous'}`;
     }
-    return collection.type === 'playlist'
-        ? `playlist_tracks_${collection.id}`
-        : `playlist_tracks_${collection.type}_${collection.id}`;
+    const order = collection.tracksSort === 'title' ? '_title' : '';
+    const identity = collection.type === 'playlist' ? collection.id : `${collection.type}_${collection.id}`;
+    return `playlist_tracks_${identity}${order}`;
 };
 
 export const resolveOnlineTracksCacheKey = (
-    collection: OnlineTracksCacheIdentity,
+    collection: OnlineTracksCacheOrderIdentity,
     currentUserId?: MediaId | null,
 ): string => getProviderCacheKey(collection.providerId, resolveOnlineTracksCacheSuffix(collection, currentUserId));
 
@@ -75,7 +77,7 @@ export const isOnlineTracksCacheValid = (entry: OnlineTracksCacheEntry, targetTi
 );
 
 export const readOnlineTracksCache = async (
-    collection: OnlineTracksCacheIdentity,
+    collection: OnlineTracksCacheOrderIdentity,
     currentUserId?: MediaId | null,
 ): Promise<OnlineTracksCacheEntry> => {
     const suffix = resolveOnlineTracksCacheSuffix(collection, currentUserId);

@@ -171,10 +171,12 @@ const BravaisListPanel: React.FC<{ layer: BravaisLayer; depth: number; actions: 
                     >
                         {sort.fields.map(field => <option key={field.value} value={field.value}>{field.label}</option>)}
                     </select>
-                    <button type="button" className="bravais-seam-icon" data-bravais-list-sort-direction={sort.direction}
-                        onClick={sort.toggleDirection} aria-label={sort.directionLabel} title={sort.directionLabel}>
-                        {sort.direction === 'asc' ? <ArrowUpNarrowWide aria-hidden /> : <ArrowDownWideNarrow aria-hidden />}
-                    </button>
+                    {sort.direction !== null && (
+                        <button type="button" className="bravais-seam-icon" data-bravais-list-sort-direction={sort.direction}
+                            onClick={sort.toggleDirection} aria-label={sort.directionLabel} title={sort.directionLabel}>
+                            {sort.direction === 'asc' ? <ArrowUpNarrowWide aria-hidden /> : <ArrowDownWideNarrow aria-hidden />}
+                        </button>
+                    )}
                 </div>
             )}
             <div className="bravais-panel-list" role="listbox" aria-label={entries?.panelTitle}>

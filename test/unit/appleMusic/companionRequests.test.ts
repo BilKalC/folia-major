@@ -78,11 +78,13 @@ describe('Apple Music companion requests', () => {
 
     it('uses the existing pagination bounds for library songs', () => {
         expect(validateRequest({ id: 'library', operation: 'librarySongs', params: { limit: 100, offset: 100000 } }))
-            .toMatchObject({ operation: 'librarySongs', params: { limit: 100, offset: 100000 } });
+            .toMatchObject({ operation: 'librarySongs', params: { limit: 100, offset: 100000, sort: '-dateAdded' } });
+        expect(validateRequest({ id: 'library', operation: 'librarySongs', params: { limit: 100, offset: 0, sort: 'dateAdded' } })).toBeNull();
         for (const offset of [-1, 0.5, 100001, Number.MAX_SAFE_INTEGER]) {
             expect(validateRequest({ id: 'library', operation: 'librarySongs', params: { limit: 100, offset } })).toBeNull();
         }
         expect(validateRequest({ id: 'library', operation: 'librarySongs', params: { limit: 101 } })).toBeNull();
+        expect(validateRequest({ id: 'library', operation: 'librarySongs', params: { limit: 100, offset: 0, sort: 'invalid' } })).toBeNull();
     });
 
     it('reads library songs with catalog relationships without dropping unmapped rows', async () => {
@@ -94,7 +96,7 @@ describe('Apple Music companion requests', () => {
             ], next: '/v1/me/library/songs?offset=5' } });
         const request = validateRequest({ id: 'library', operation: 'librarySongs', params: { limit: 2, offset: 0 } });
         const result = await runInNewContext(requestExpression(request), { window: { MusicKit: { getInstance: () => ({ api: { music: call } }) } }, URL });
-        expect(call).toHaveBeenLastCalledWith('v1/me/library/songs', { limit: 2, offset: 0, include: 'catalog' });
+        expect(call).toHaveBeenLastCalledWith('v1/me/library/songs', { limit: 2, offset: 0, include: 'catalog', sort: '-dateAdded' });
         expect(result).toMatchObject({ ok: true, data: { items: [
             { id: 'i.mapped', attributes: { playParams: { catalogId: '123' } } },
             { id: 'i.upload', attributes: { name: 'Upload', playParams: { catalogId: '' } } },

@@ -323,6 +323,7 @@ export const toHostCollection = (providerId: OnlineProviderId, collection: Foliu
         ...(typeof raw.isLiked === 'boolean' ? { isLiked: raw.isLiked } : {}),
         ...(raw.listeningRank === 'week' || raw.listeningRank === 'all' ? { listeningRank: raw.listeningRank } : {}),
         ...(personalFm ? { personalFm } : {}),
+        ...(raw.tracksSortable === true ? { tracksSortable: true } : {}),
         ...(data ? { providerData: data } : {}),
     };
 };
@@ -351,6 +352,8 @@ export const toSourceCollection = (collection: ProviderCollection): FoliumSource
         ...(collection.updatedAt !== undefined ? { updatedAt: collection.updatedAt } : {}),
         ...(collection.tracksUpdatedAt !== undefined ? { tracksUpdatedAt: collection.tracksUpdatedAt } : {}),
         ...(collection.isLiked !== undefined ? { isLiked: collection.isLiked } : {}),
+        ...(collection.tracksSortable !== undefined ? { tracksSortable: collection.tracksSortable } : {}),
+        ...(collection.tracksSort !== undefined ? { tracksSort: collection.tracksSort } : {}),
         ...(collection.listeningRank ? { listeningRank: collection.listeningRank } : {}),
         ...(collection.personalFm ? { personalFm: Object.freeze({ ...collection.personalFm }) } : {}),
         ...(collection.providerData ? { data: collection.providerData } : {}),

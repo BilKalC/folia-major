@@ -87,6 +87,11 @@ function validateRequest(message) {
         if (typeof params.albumId !== 'string' || !/^l\.[a-zA-Z0-9._-]{1,198}$/.test(params.albumId)) return null;
         return { id, operation, params: { albumId: params.albumId, offset, limit } };
     }
+    if (operation === 'librarySongs') {
+        const sort = params.sort === undefined ? '-dateAdded' : params.sort;
+        if (sort !== '-dateAdded' && sort !== 'name') return null;
+        return { id, operation, params: { offset, limit, sort } };
+    }
     if (operation === 'playlistTracks' || operation === 'playlistTrackCount') {
         if (typeof params.playlistId !== 'string' || !RESOURCE_ID.test(params.playlistId)) return null;
         return { id, operation, params: { playlistId: params.playlistId, offset, limit } };
@@ -434,7 +439,7 @@ async function readFromPage(request, controlQueue, updateFavorite, addPlaylistTr
             options = { limit: p.limit, offset: p.offset };
         } else if (request.operation === 'librarySongs') {
             path = 'v1/me/library/songs';
-            options = { limit: p.limit, offset: p.offset, include: 'catalog' };
+            options = { limit: p.limit, offset: p.offset, include: 'catalog', sort: p.sort };
         } else if (request.operation === 'libraryAlbumTracks') {
             path = 'v1/me/library/albums/' + encodeURIComponent(p.albumId) + '/tracks';
             options = { limit: p.limit, offset: p.offset, include: 'catalog' };

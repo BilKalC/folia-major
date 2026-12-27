@@ -499,8 +499,8 @@ export function createAppleMusicSource(env: AppleMusicSourceEnv): FoliumSourceDe
                 getArtistDetail: async (id: string) => (await getAppleMusicCatalogPage('catalogArtist', id, 1, 0)).items[0] as FoliumSourceCollection | undefined ?? null,
                 getArtistSongs: async (id: string, limit: number, offset: number) => await getAppleMusicCatalogPage('catalogArtistSongs', id, limit, offset) as Awaited<ReturnType<typeof getAppleMusicLibraryAlbumTracks>>,
                 getArtistAlbums: async (id: string, limit: number, offset: number) => await getAppleMusicCatalogPage('catalogArtistAlbums', id, limit, offset) as Awaited<ReturnType<typeof getAppleMusicLibraryAlbums>>,
-                getPlaylistTracks: (id: string, limit: number, offset: number) => (id === APPLE_MUSIC_LIBRARY_PLAYLIST_ID
-                    ? getAppleMusicLibrarySongs(limit, offset)
+                getPlaylistTracks: (id: string, limit: number, offset: number, collection?: FoliumSourceCollection) => (id === APPLE_MUSIC_LIBRARY_PLAYLIST_ID
+                    ? getAppleMusicLibrarySongs(limit, offset, collection?.tracksSort === 'title' ? 'name' : 'dateAdded')
                     : id.startsWith('ra.')
                         ? getAppleMusicLiveStationTracks(id, offset) : getAppleMusicPlaylistTracks(id, limit, offset)),
             },

@@ -49,7 +49,7 @@ describe('Apple Music virtual library playlist', () => {
         const first = await getAppleMusicPlaylists(1, 0);
         expect(first.items).toHaveLength(2);
         // The name is the mod's own text (its locale files), in the UI language now.
-        expect(first.items[0]).toMatchObject({ id: LIBRARY_ID, type: 'playlist', name: i18n.t('libraryPlaylistName', { ns: foliumModTextNamespace('apple-music') }), isOwned: true });
+        expect(first.items[0]).toMatchObject({ id: LIBRARY_ID, type: 'playlist', tracksSortable: true, name: i18n.t('libraryPlaylistName', { ns: foliumModTextNamespace('apple-music') }), isOwned: true });
         expect(first.items[0].name).not.toBe('libraryPlaylistName');
         expect(first.items[0].isLiked).not.toBe(true);
         expect(first.items[1].id).toBe('p.first');
@@ -75,8 +75,18 @@ describe('Apple Music virtual library playlist', () => {
     it('routes the fixed playlist id to an empty complete library-song page', async () => {
         const { call, bridge } = installBridge(() => ({ data: [] }));
         await expect(libraryTracks()).resolves.toEqual({ items: [], hasMore: false, nextOffset: 0 });
-        expect(call).toHaveBeenCalledWith('v1/me/library/songs', { limit: 20, offset: 0, include: 'catalog' });
-        expect(bridge.mock.calls).toEqual([['librarySongs', { limit: 20, offset: 0 }]]);
+        expect(call).toHaveBeenCalledWith('v1/me/library/songs', { limit: 20, offset: 0, include: 'catalog', sort: '-dateAdded' });
+        expect(bridge.mock.calls).toEqual([['librarySongs', { limit: 20, offset: 0, sort: '-dateAdded' }]]);
+    });
+
+    it('passes the requested library sort to the companion', async () => {
+        const { bridge, call } = installBridge(() => ({ data: [] }));
+        await provider().catalog!.getPlaylistTracks!(LIBRARY_ID, 20, 0, { providerId: 'appleMusic', id: LIBRARY_ID, type: 'playlist', name: 'Library', tracksSort: 'title' });
+        expect(bridge.mock.calls).toEqual([['librarySongs', { limit: 20, offset: 0, sort: 'name' }]]);
+        expect(call).toHaveBeenCalledWith('v1/me/library/songs', { limit: 20, offset: 0, include: 'catalog', sort: 'name' });
+        bridge.mockClear();
+        await provider().catalog!.getPlaylistTracks!(LIBRARY_ID, 20, 0, { providerId: 'appleMusic', id: LIBRARY_ID, type: 'playlist', name: 'Library', tracksSort: 'dateAdded' });
+        expect(bridge.mock.calls).toEqual([['librarySongs', { limit: 20, offset: 0, sort: '-dateAdded' }]]);
     });
 
     it('keeps normal playlist ids on the existing playlist track endpoint', async () => {
@@ -158,9 +168,9 @@ describe('Apple Music virtual library playlist', () => {
         expect(page.items[100].id).toBe('i.105');
         expect(page.items[200].id).toBe('i.210');
         expect(bridge.mock.calls).toEqual([
-            ['librarySongs', { limit: 100, offset: 0 }],
-            ['librarySongs', { limit: 100, offset: 105 }],
-            ['librarySongs', { limit: 50, offset: 210 }],
+            ['librarySongs', { limit: 100, offset: 0, sort: '-dateAdded' }],
+            ['librarySongs', { limit: 100, offset: 105, sort: '-dateAdded' }],
+            ['librarySongs', { limit: 50, offset: 210, sort: '-dateAdded' }],
         ]);
     });
 
@@ -171,7 +181,7 @@ describe('Apple Music virtual library playlist', () => {
         const first = await libraryTracks(100);
         await expect(libraryTracks(100, first.nextOffset)).resolves.toMatchObject({ hasMore: false, nextOffset: 106, items: [{ id: 'i.last' }] });
         expect(bridge.mock.calls).toEqual([
-            ['librarySongs', { limit: 100, offset: 0 }], ['librarySongs', { limit: 100, offset: 105 }],
+            ['librarySongs', { limit: 100, offset: 0, sort: '-dateAdded' }], ['librarySongs', { limit: 100, offset: 105, sort: '-dateAdded' }],
         ]);
     });
 
@@ -198,7 +208,7 @@ describe('Apple Music virtual library playlist', () => {
 
     it('uses the companion standard offset ceiling and request whitelist', () => {
         expect(validateRequest({ id: 'r', operation: 'librarySongs', params: { offset: 100000, limit: 10, path: '/anything', userId: 'private' } }))
-            .toEqual({ id: 'r', operation: 'librarySongs', params: { offset: 100000, limit: 10 } });
+            .toEqual({ id: 'r', operation: 'librarySongs', params: { offset: 100000, limit: 10, sort: '-dateAdded' } });
         expect(validateRequest({ id: 'r', operation: 'librarySongs', params: { offset: 100001, limit: 10 } })).toBeNull();
         expect(validateRequest({ id: 'r', operation: 'librarySongs', params: { limit: 101 } })).toBeNull();
     });

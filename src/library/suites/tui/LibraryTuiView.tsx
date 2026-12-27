@@ -18,6 +18,8 @@ import { canResolveSongCatalogRef } from '../../../services/onlineMusic/catalogR
 import { useGridCommandFilter } from '../../../hooks/useGridCommandFilter';
 import { useGridSurfaceRegistration } from '../../../hooks/useGridSurfaceRegistration';
 import { useLocalTrackSortStore } from '../../core/directory/useLocalTrackSortStore';
+import { useOnlineTrackSortStore } from '../../core/directory/useOnlineTrackSortStore';
+import type { CollectionTrackSortField } from '../../../utils/localSongSorting';
 import { colorWithAlpha } from '../../../utils/colorMix';
 import { PRIMARY_MODIFIER_LABEL } from '../../../utils/platform';
 import LibraryTuiHeader from './LibraryTuiHeader';
@@ -74,10 +76,17 @@ const LibraryTuiView: React.FC<LibraryCollectionSurfaceProps> = ({
 
     // 与网格同一条规则：只有本地文件夹（含「全部歌曲」）按本地排序。
     const supportsLocalTrackSorting = collection.source === 'local' && collection.type === 'folder';
+    const supportsOnlineTrackSorting = collection.source === 'online' && collection.tracksSortable === true;
     const sortField = useLocalTrackSortStore(state => state.field);
     const sortDirection = useLocalTrackSortStore(state => state.direction);
     const setSortField = useLocalTrackSortStore(state => state.setField);
     const setSortDirection = useLocalTrackSortStore(state => state.setDirection);
+    const onlineSortField = useOnlineTrackSortStore(state => state.field);
+    const setOnlineSortField = useOnlineTrackSortStore(state => state.setField);
+    const handleSortField = useCallback((field: CollectionTrackSortField) => {
+        if (field === 'dateAdded' || field === 'title') setOnlineSortField(field);
+        else setSortField(field);
+    }, [setOnlineSortField, setSortField]);
     const localSongsById = useMemo(() => new Map(localSongs?.map(song => [song.id, song])), [localSongs]);
     const localSort = useMemo(() => (
         supportsLocalTrackSorting ? { songsById: localSongsById, field: sortField, direction: sortDirection } : null
@@ -96,14 +105,15 @@ const LibraryTuiView: React.FC<LibraryCollectionSurfaceProps> = ({
     const surfaceParams = buildCoreSurfaceParams({
         declaredActions,
         supportsLocalTrackSorting,
+        supportsOnlineTrackSorting,
         canReloadOnlineCollection: actions.capabilities.reload.enabled,
         filteredTrackCount: view.contextTracks.length,
         isFilterActive: view.isFilterActive,
-        sortField,
+        sortField: supportsOnlineTrackSorting ? onlineSortField : sortField,
         sortDirection,
         playFiltered: actions.playScope,
         enqueueFiltered: actions.enqueueScope,
-        setSortField,
+        setSortField: handleSortField,
         setSortDirection,
         reloadOnlineCollection: actions.reload,
         mutationSnapshot,

@@ -8,7 +8,7 @@ import {
     useCollectionNavigationStore,
     type CollectionNavigationSnapshot,
 } from '../../stores/useCollectionNavigationStore';
-import { LocalSong, SongResult, UnifiedSong } from '../../types';
+import { type LocalSong, type SongResult, type UnifiedSong } from '../../types';
 import type { FoliaPlaylist } from '../../types/foliaPlaylist';
 import { getFoliaEntryLocalSongId, getFoliaPlaylistLocalSongIds } from '../../utils/foliaPlaylistEntries';
 import { getNavidromeConfig, navidromeApi } from '../../services/navidromeService';
@@ -16,8 +16,8 @@ import { getLocalCoverAssetUrl } from '../../services/localCoverAssetUrl';
 import { notifyLocalSongsPatched } from '../../services/localMusicEvents';
 import {
     collectionKey,
-    GridViewCollectionDescriptor,
-    LocalGridViewCollectionDescriptor,
+    type GridViewCollectionDescriptor,
+    type LocalGridViewCollectionDescriptor,
     isLocalGridViewCollection,
     isNavidromeGridViewCollection,
     refreshLocalGridViewCollection,
@@ -30,6 +30,7 @@ import { createLibraryMutationPort } from './createLibraryMutationPort';
 import { useCollectionResource } from '../core/collection/resource/useCollectionResource';
 import { useCollectionMutations } from '../core/collection/mutations/useCollectionMutations';
 import { useArtistResource } from '../core/artist/useArtistResource';
+import { useOnlineTrackSortStore } from '../core/directory/useOnlineTrackSortStore';
 import type { LibraryLocalCatalogSnapshot } from '../core/home/home.contract';
 import { LocalLibraryEntityPanel } from '../../components/modal/LocalLibraryEntityPanel';
 import { LocalFolderSongInfoPanel } from '../../components/modal/LocalFolderSongInfoPanel';
@@ -300,6 +301,7 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
         const listed = navidromePlaylistItems.find(item => String(item.id) === String(collection.id));
         return listed && listed.name !== collection.name ? { ...collection, name: listed.name } : collection;
     }, [navidromePlaylistItems, refreshedSelectedCollection]);
+    const onlineTracksSortField = useOnlineTrackSortStore(state => state.field);
     const displaySelectedCollection = useMemo(() => {
         if (!liveSelectedCollection) {
             return null;
@@ -328,6 +330,15 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
             automaticCoverUrl: trackCoverUrl ?? null,
         };
     }, [liveSelectedCollection, localCollectionCoverUrls, localLibraryCatalog.albumCoverOf, resolvedLocalCollectionCoverUrl]);
+    const tracksSortedCollection = useMemo(() => {
+        if (!displaySelectedCollection
+            || displaySelectedCollection.source !== 'online'
+            || displaySelectedCollection.tracksSortable !== true) return displaySelectedCollection;
+        return {
+            ...displaySelectedCollection,
+            tracksSort: onlineTracksSortField,
+        };
+    }, [displaySelectedCollection, onlineTracksSortField]);
 
     // 本地集合的曲目在渲染期算好：放在 effect 里的话，新打开的网格第一帧会带着上一个集合的曲目。
     // Folia 聚合歌单（描述带 playlistId）的曲目是歌单的全部条目，混着各个来源；别的本地集合按 songIds 从曲库里取。
@@ -343,7 +354,7 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
     // 宿主持有集合资源，网格（以及别的 renderer）只订阅它：切换 renderer 不会重新请求。
     // 宿主自己不订阅快照，所以分页到达不会让首页这棵大树重渲染。歌手页同理，见下面的 artistResource。
     const collectionResource = useCollectionResource({
-        descriptor: liveSelectedCollection && liveSelectedCollection.type !== 'artist' ? liveSelectedCollection : null,
+        descriptor: tracksSortedCollection && tracksSortedCollection.type !== 'artist' ? tracksSortedCollection : null,
         currentUserId: surfaceProps.user?.id,
         localTracks,
         // Folia 歌单的条目还没读到：资源是加载中，不是「就绪的空歌单」（读失败了就不再等，按空的显示，错误在日志里）。
@@ -829,7 +840,7 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
                     ) : (
                         <React.Suspense key={`${collectionSurface.suiteId}:${selectedCollectionKey}`} fallback={null}>
                             <CollectionSurface
-                                collection={displaySelectedCollection}
+                                collection={tracksSortedCollection ?? displaySelectedCollection}
                                 resource={collectionResource}
                                 playback={playbackPort}
                                 mutations={collectionMutations}

@@ -16,7 +16,7 @@
 // 里面的每个文件都算模组的内容），路径改成拷过去的位置。这个文件只给编辑器看，宿主不读它。
 
 /** The Folium version this host implements; mods read it at runtime as `folium.host.folium`. */
-export declare const FOLIUM_VERSION: { readonly major: 2; readonly minor: 5 };
+export declare const FOLIUM_VERSION: { readonly major: 2; readonly minor: 6 };
 
 /** `modid:name`, like a Forge ResourceLocation. The mod id part is added by the host. */
 export type FoliumId = string;
@@ -3176,6 +3176,9 @@ export type FoliumSourceCapabilityId =
     | 'covers@1'
     | 'raw@1';
 
+/** Folium 2: the sort hints a collection's `tracksSort` may carry. */
+export type FoliumCollectionTracksSortField = 'dateAdded' | 'title';
+
 /**
  * Folium 2: what a source implements, by capability id. A standard capability the host does not know is
  * warned of once in the mod's row and left out; one it knows the id of but not at this version is left
@@ -3546,6 +3549,10 @@ export interface FoliumSourceCollection {
     updatedAt?: number;
     /** Last change of its songs, milliseconds since the epoch. */
     tracksUpdatedAt?: number;
+    /** The source can order this collection's tracks itself; the host may set `tracksSort`. */
+    tracksSortable?: boolean;
+    /** The sort hint a host asks this collection's tracks in, on `tracksSortable` collections. */
+    tracksSort?: FoliumCollectionTracksSortField;
     /** The account saved or liked it. */
     isLiked?: boolean;
     /** For `listening_rank`: the span it counts. */

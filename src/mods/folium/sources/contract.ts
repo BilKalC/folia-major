@@ -64,6 +64,9 @@ export type FoliumSourceCapabilityId =
     | 'covers@1'
     | 'raw@1';
 
+/** Folium 2: the sort hints a collection's `tracksSort` may carry. */
+export type FoliumCollectionTracksSortField = 'dateAdded' | 'title';
+
 /**
  * Folium 2: what a source implements, by capability id. A standard capability the host does not know is
  * warned of once in the mod's row and left out; one it knows the id of but not at this version is left
@@ -434,6 +437,10 @@ export interface FoliumSourceCollection {
     updatedAt?: number;
     /** Last change of its songs, milliseconds since the epoch. */
     tracksUpdatedAt?: number;
+    /** The source can order this collection's tracks itself; the host may set `tracksSort`. */
+    tracksSortable?: boolean;
+    /** The sort hint a host asks this collection's tracks in, on `tracksSortable` collections. */
+    tracksSort?: FoliumCollectionTracksSortField;
     /** The account saved or liked it. */
     isLiked?: boolean;
     /** For `listening_rank`: the span it counts. */

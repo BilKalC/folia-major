@@ -3,27 +3,38 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowDownAZ, ArrowUpAZ, CalendarClock, Check, ListOrdered, Type } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { LocalSongFolderSortDirection, LocalSongFolderSortField } from '../../utils/localSongSorting';
+import type { CollectionTracksSortField } from '../../types/onlineMusic';
 
 // src/components/shared/LocalTrackSortMenu.tsx
 // Compact sort controls used by the local folder track list.
 
-const FIELD_ICONS: Record<LocalSongFolderSortField, React.ComponentType<{ size?: number }>> = {
+const FIELD_ICONS: Record<LocalSongFolderSortField | CollectionTracksSortField, React.ComponentType<{ size?: number }>> = {
     fileName: Type,
     fileLastModified: CalendarClock,
     albumTrack: ListOrdered,
+    dateAdded: CalendarClock,
+    title: Type,
+};
+const FIELD_LABEL_KEYS: Record<LocalSongFolderSortField | CollectionTracksSortField, string> = {
+    fileName: 'localMusic.sortByFileName',
+    fileLastModified: 'localMusic.sortByModifiedDate',
+    albumTrack: 'localMusic.sortByAlbumTrack',
+    dateAdded: 'localMusic.sortByDateAdded',
+    title: 'localMusic.sortByTitle',
 };
 
 type LocalTrackSortMenuProps = {
-    field: LocalSongFolderSortField;
-    onFieldChange: (field: LocalSongFolderSortField) => void;
+    field: LocalSongFolderSortField | CollectionTracksSortField;
+    fields: readonly (LocalSongFolderSortField | CollectionTracksSortField)[];
+    onFieldChange: (field: LocalSongFolderSortField | CollectionTracksSortField) => void;
 };
 
-export const LocalTrackSortMenu: React.FC<LocalTrackSortMenuProps> = ({ field, onFieldChange }) => {
+export const LocalTrackSortMenu: React.FC<LocalTrackSortMenuProps> = ({ field, fields, onFieldChange }) => {
     const { t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
-    const StrategyIcon = FIELD_ICONS[field] ?? Type;
+    const StrategyIcon = FIELD_ICONS[field];
 
     useEffect(() => {
         const closeOnOutsideClick = (event: MouseEvent) => {
@@ -74,24 +85,15 @@ export const LocalTrackSortMenu: React.FC<LocalTrackSortMenuProps> = ({ field, o
                         role="menu"
                         className="absolute right-0 top-10 z-10 w-44 rounded-2xl border p-1.5 shadow-xl backdrop-blur-2xl theme-glass-panel"
                     >
-                        <SortFieldButton
-                            active={field === 'fileName'}
-                            icon={<Type size={15} />}
-                            label={t('localMusic.sortByFileName')}
-                            onClick={() => onFieldChange('fileName')}
-                        />
-                        <SortFieldButton
-                            active={field === 'fileLastModified'}
-                            icon={<CalendarClock size={15} />}
-                            label={t('localMusic.sortByModifiedDate')}
-                            onClick={() => onFieldChange('fileLastModified')}
-                        />
-                        <SortFieldButton
-                            active={field === 'albumTrack'}
-                            icon={<ListOrdered size={15} />}
-                            label={t('localMusic.sortByAlbumTrack')}
-                            onClick={() => onFieldChange('albumTrack')}
-                        />
+                        {fields.map(sortField => (
+                            <SortFieldButton
+                                key={sortField}
+                                active={field === sortField}
+                                icon={React.createElement(FIELD_ICONS[sortField], { size: 15 })}
+                                label={t(FIELD_LABEL_KEYS[sortField])}
+                                onClick={() => onFieldChange(sortField)}
+                            />
+                        ))}
                     </motion.div>
                 )}
             </AnimatePresence>

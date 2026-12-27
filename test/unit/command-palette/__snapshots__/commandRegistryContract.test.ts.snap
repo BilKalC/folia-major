@@ -6,6 +6,8 @@ exports[`command palette registry contract > keeps the registered command order 
   "grid-sort-file-name",
   "grid-sort-modified-date",
   "grid-sort-album-track",
+  "grid-sort-date-added",
+  "grid-sort-title",
   "grid-sort-direction",
   "grid-toggle-info-panel",
   "grid-toggle-track-list",
