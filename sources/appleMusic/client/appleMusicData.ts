@@ -157,9 +157,14 @@ export async function getAppleMusicCatalogPage(operation: 'catalogSong' | 'catal
 }
 
 // Keep library identity and unmapped uploads, using the existing validated page reader.
-export async function getAppleMusicLibrarySongs(limit: number, offset: number): Promise<FoliumSourcePage<FoliumSourceSong>> {
+export async function getAppleMusicLibrarySongs(
+    limit: number,
+    offset: number,
+    sort: 'dateAdded' | 'name' = 'dateAdded',
+): Promise<FoliumSourcePage<FoliumSourceSong>> {
     const page = pageInputs(limit, offset);
-    return readPage('librarySongs', {}, page.limit, page.offset, normalizeAppleMusicSong, isSongResource);
+    const upstreamSort = sort === 'name' ? 'name' : '-dateAdded';
+    return readPage('librarySongs', { sort: upstreamSort }, page.limit, page.offset, normalizeAppleMusicSong, isSongResource);
 }
 
 // Read library albums and their tracks using the same validated pagination as playlists.
@@ -179,7 +184,7 @@ export async function getAppleMusicPlaylists(limit: number, offset: number, incl
     if (page.offset === 0) {
         // This read-only virtual playlist opens all library songs, not the favorites list.
         result.items.unshift({
-            id: APPLE_MUSIC_LIBRARY_PLAYLIST_ID, type: 'playlist',
+            id: APPLE_MUSIC_LIBRARY_PLAYLIST_ID, type: 'playlist', tracksSortable: true,
             name: libraryPlaylistName(), isOwned: true,
         });
     }
