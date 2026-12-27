@@ -40,6 +40,22 @@ export const gridCommands: CommandPaletteCommand[] = [
         ListOrdered,
     ),
     createGridSurfaceCommand(
+        'grid-sort-date-added',
+        'Sort by date added',
+        'Ask the provider to order these songs by when they were added',
+        ['added date', 'library', '按添加时间'],
+        'sort-date-added',
+        CalendarClock,
+    ),
+    createGridSurfaceCommand(
+        'grid-sort-title',
+        'Sort by title',
+        'Ask the provider to order these songs by title',
+        ['name', '按标题'],
+        'sort-title',
+        Type,
+    ),
+    createGridSurfaceCommand(
         'grid-sort-direction',
         'Reverse sort order',
         'Switch the local track list between ascending and descending',

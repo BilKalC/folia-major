@@ -3999,11 +3999,6 @@
       "count": 2
     }
   },
-  "src/components/shared/LocalTrackSortMenu.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "src/components/shared/Sheet.tsx": {
     "@stylistic/indent": {
       "count": 37
@@ -7371,9 +7366,6 @@
     }
   },
   "src/library/app/GridViewOverlayHost.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 2
-    },
     "@typescript-eslint/no-explicit-any": {
       "count": 2
     },
@@ -7810,11 +7802,6 @@
       "count": 2
     }
   },
-  "src/library/suites/bravais/BravaisSeamCollection.tsx": {
-    "@stylistic/indent": {
-      "count": 49
-    }
-  },
   "src/library/suites/bravais/BravaisSeamContent.tsx": {
     "@typescript-eslint/no-misused-spread": {
       "count": 1
@@ -8225,9 +8212,6 @@
     }
   },
   "src/library/suites/grid/collection/GridView.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "@typescript-eslint/no-explicit-any": {
       "count": 4
     },

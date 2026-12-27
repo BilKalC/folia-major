@@ -5,6 +5,7 @@ import {
     collectionRevision,
 } from '@/library/core/collection/collectionIdentity';
 import { collectionKey as adapterCollectionKey } from '@/components/app/home/gridViewCollectionAdapters';
+import type { OnlineGridViewCollectionDescriptor } from '@/library/core/collection/collection.contract';
 
 // test/unit/library/core/collectionIdentity.test.ts
 // 集合身份：在线集合必须带 provider，否则两个 provider 下同 id 的歌单会共用网格实例和恢复记录。
@@ -48,5 +49,15 @@ describe('collection identity', () => {
         expect(collectionRevision({ ...base, tracksUpdatedAt: 5 })).not.toBe(collectionRevision(base));
         expect(collectionRevision({})).toBe('||');
         expect(collectionRevision(null)).toBe('');
+    });
+
+    it('keeps an online collection identity across track sorts, but revises its tracks when the sort changes', () => {
+        const base: OnlineGridViewCollectionDescriptor = { source: 'online', providerId: 'p', type: 'playlist', id: 'library-songs', name: 'Songs' };
+        const byDate: OnlineGridViewCollectionDescriptor = { ...base, tracksSort: 'dateAdded' };
+        const byTitle: OnlineGridViewCollectionDescriptor = { ...base, tracksSort: 'title' };
+        expect(collectionKey(byDate)).toBe(collectionKey(byTitle));
+        expect(collectionRevision({ ...base, tracksSort: 'dateAdded' })).not.toBe(collectionRevision({ ...base, tracksSort: 'title' }));
+        expect(collectionRevision({ ...base, tracksSort: 'title' })).toBe('|sort:title|||');
+        expect(collectionRevision({ ...base })).toBe('||');
     });
 });

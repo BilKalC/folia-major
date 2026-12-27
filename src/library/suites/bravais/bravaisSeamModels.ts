@@ -143,6 +143,11 @@ export type BravaisSeamCollection = {
     status?: BravaisSeamStatus;
     notice?: BravaisSeamNotice | null;
     daily?: BravaisSeamDaily;
+    /** 支持上游排序的在线集合：缝里直接显示的排序切换（如「添加时间 / 标题」）。 */
+    sortModes?: {
+        ariaLabel: string;
+        items: readonly { id: string; label: string; active: boolean; run: () => void }[];
+    };
     /**
      * 重新拉取：不进「⋯ 更多」，画成元数据行（「N 首」）本身的按钮，计数后面一个刷新图标；读首页时转圈、禁用。
      * 只有在线集合有（core 的 reload 能力 ∩ suite 声明）。
@@ -181,11 +186,11 @@ export type BravaisWallHint = {
     body?: string;
 };
 
-/** 列表面板工具行的排序（本地文件夹才有）。 */
+/** 列表面板工具行的排序；`direction` 为空表示上游排序、没有方向可切。 */
 export type BravaisListSort = {
     field: string;
     fields: readonly { value: string; label: string }[];
-    direction: 'asc' | 'desc';
+    direction: 'asc' | 'desc' | null;
     directionLabel: string;
     setField: (field: string) => void;
     toggleDirection: () => void;

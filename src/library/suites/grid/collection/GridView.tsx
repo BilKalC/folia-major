@@ -4,7 +4,7 @@ import { motion, useMotionValue, animate, AnimatePresence, useDragControls, useI
 import { ChevronLeft, Crosshair, Disc, Download, ImagePlus, Play, Plus, Shuffle, Loader2, Heart, ListOrdered, ListPlus, NotebookPen, Pencil, RefreshCw, Trash2, Star, Tags } from 'lucide-react';
 import GridPanelToggleIndicator from '../shared/GridPanelToggleIndicator';
 import { useTranslation } from 'react-i18next';
-import { SongResult, type LocalSong, type StatusMessage, Theme, type UnifiedSong } from '../../../../types';
+import { type SongResult, type LocalSong, type StatusMessage, type Theme, type UnifiedSong } from '../../../../types';
 import { getTrackSourceKey, getTrackSourceLabel, getTrackSwappedFromLabel, getTrackUnplayableLabel, TRACK_SWAPPED_MARK, isTrackShownUnplayable, readTrackSourcesVersion, subscribeTrackSources, trackSourceHue } from '../../../../services/foliaPlaylist/trackSourceState';
 import { formatSongName } from '../../../../utils/songNameFormatter';
 import { getSizedCoverUrl } from '../../../../utils/coverUrl';
@@ -90,6 +90,10 @@ import {
     useLibraryBrowseSessionStore,
 } from '../../../core/shared/useLibraryBrowseSessionStore';
 import { useLocalTrackSortStore } from '../../../core/directory/useLocalTrackSortStore';
+import { useOnlineTrackSortStore } from '../../../core/directory/useOnlineTrackSortStore';
+import type { CollectionTrackSortField } from '../../../../utils/localSongSorting';
+import type { OnlineGridViewCollectionDescriptor } from '../../../core/collection/collection.contract';
+import { LOCAL_TRACK_SORT_FIELDS, ONLINE_TRACK_SORT_FIELDS } from '../../../core/collection/collectionSortFields';
 import { formatAlbumDuration } from '../../../core/collection/albumDuration';
 
 interface GridViewProps {
@@ -466,6 +470,8 @@ export const GridView: React.FC<GridViewProps> = ({
     const localTrackSortDirection = useLocalTrackSortStore(state => state.direction);
     const handleLocalTrackSortFieldChange = useLocalTrackSortStore(state => state.setField);
     const handleLocalTrackSortDirectionChange = useLocalTrackSortStore(state => state.setDirection);
+    const onlineTrackSortField = useOnlineTrackSortStore(state => state.field);
+    const handleOnlineTrackSortFieldChange = useOnlineTrackSortStore(state => state.setField);
     const [isEditMode, setIsEditMode] = useState(false);
     const [editableTitle, setEditableTitle] = useState(title);
     const [isPlaylistPickerOpen, setIsPlaylistPickerOpen] = useState(false);
@@ -539,6 +545,8 @@ export const GridView: React.FC<GridViewProps> = ({
         && collection?.type !== 'radio';
     // 本地排序只给文件夹（含虚拟的「全部歌曲」）：这是视图规则，不随变更能力走。
     const supportsLocalTrackSorting = isLocalCollection && collection?.type === 'folder';
+    const onlineDescriptor = collectionSource === 'online' ? (collection as OnlineGridViewCollectionDescriptor) : null;
+    const supportsOnlineTrackSorting = onlineDescriptor?.tracksSortable === true;
     const {
         isLocalFolderCollection,
         canEditOwnedPlaylist,
@@ -1600,9 +1608,16 @@ export const GridView: React.FC<GridViewProps> = ({
         filteredTrackCount: contextActionTracks.length,
         isFilterActive: hasSearchQuery,
         supportsLocalTrackSorting,
-        sortField: localTrackSortField,
+        supportsOnlineTrackSorting,
+        sortField: supportsOnlineTrackSorting ? onlineTrackSortField : localTrackSortField,
         sortDirection: localTrackSortDirection,
-        setSortField: handleLocalTrackSortFieldChange,
+        setSortField: supportsOnlineTrackSorting
+            ? (field: CollectionTrackSortField) => {
+                if (field === 'dateAdded' || field === 'title') handleOnlineTrackSortFieldChange(field);
+            }
+            : (field: CollectionTrackSortField) => {
+                if (field !== 'dateAdded' && field !== 'title') handleLocalTrackSortFieldChange(field);
+            },
         setSortDirection: handleLocalTrackSortDirectionChange,
         canReloadOnlineCollection: canReloadOnlineCollection && !loading,
         playFiltered: () => onPlayAll?.(contextActionTracks),
@@ -2315,7 +2330,7 @@ export const GridView: React.FC<GridViewProps> = ({
                     isDaylight={isDaylight}
                     focusedIndex={listFocusedIndex}
                     revealTimes={locatedTimes}
-                    hideTitle={supportsLocalTrackSorting}
+                    hideTitle={supportsLocalTrackSorting || supportsOnlineTrackSorting}
                     headerLeadingActions={supportsLocalTrackSorting ? (
                         <LocalTrackSortDirectionButton
                             direction={localTrackSortDirection}
@@ -2337,10 +2352,17 @@ export const GridView: React.FC<GridViewProps> = ({
                                     <Crosshair size={18} style={{ color: isPlayingSongHere ? theme.accentColor : undefined }} />
                                 </button>
                             )}
-                            {supportsLocalTrackSorting && (
+                            {(supportsLocalTrackSorting || supportsOnlineTrackSorting) && (
                                 <LocalTrackSortMenu
-                                    field={localTrackSortField}
-                                    onFieldChange={handleLocalTrackSortFieldChange}
+                                    field={supportsOnlineTrackSorting ? onlineTrackSortField : localTrackSortField}
+                                    fields={supportsLocalTrackSorting ? LOCAL_TRACK_SORT_FIELDS : ONLINE_TRACK_SORT_FIELDS}
+                                    onFieldChange={supportsOnlineTrackSorting
+                                        ? field => {
+                                            if (field === 'dateAdded' || field === 'title') handleOnlineTrackSortFieldChange(field);
+                                        }
+                                        : field => {
+                                            if (field !== 'dateAdded' && field !== 'title') handleLocalTrackSortFieldChange(field);
+                                        }}
                                 />
                             )}
                         </>

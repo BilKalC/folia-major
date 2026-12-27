@@ -1,9 +1,13 @@
 import type { LocalSong } from '../types';
+import type { CollectionTracksSortField } from '../types/onlineMusic';
 import { getImportedAlbumName } from './localLibraryNames';
 
 // Shared ordering rules for local-library views and their playback queues.
 export type LocalSongFolderSortField = 'fileName' | 'fileLastModified' | 'albumTrack';
 export type LocalSongFolderSortDirection = 'asc' | 'desc';
+
+/** What a collection surface can hold: local fields, or an upstream hint for online collections. */
+export type CollectionTrackSortField = LocalSongFolderSortField | CollectionTracksSortField;
 
 const naturalCollator = new Intl.Collator(undefined, {
     numeric: true,

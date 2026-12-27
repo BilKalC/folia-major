@@ -11,7 +11,8 @@ import { describeDailyStyle, sameDailyStyle } from '../../core/collection/dailyS
 import type { CollectionActions } from '../../core/collection/mutations/useCollectionActions';
 import type { CollectionView } from '../../core/collection/useCollectionView';
 import type { LocalSongFolderSortDirection, LocalSongFolderSortField } from '../../../utils/localSongSorting';
-import type { DailyStyleSelection } from '../../../types/onlineMusic';
+import type { CollectionTracksSortField, DailyStyleSelection } from '../../../types/onlineMusic';
+import { LOCAL_TRACK_SORT_FIELDS, ONLINE_TRACK_SORT_FIELDS } from '../../core/collection/collectionSortFields';
 import { projectCollectionStatus, resolveWallPeriodCount } from './bravaisCollectionStatus';
 import { quickPriority } from './bravaisSeamQuickCells';
 import type { BravaisDeleteMode, BravaisLayerEntries, BravaisLayerWall, BravaisSeamCollection, BravaisSeamFilter, BravaisSeamMenuItem, BravaisSeamReload } from './bravaisSeamModels';
@@ -51,6 +52,10 @@ export type BravaisCollectionSeamInput = {
         direction: LocalSongFolderSortDirection;
         setField: (field: LocalSongFolderSortField) => void;
         setDirection: (direction: LocalSongFolderSortDirection) => void;
+        online?: {
+            field: CollectionTracksSortField;
+            setField: (field: CollectionTracksSortField) => void;
+        };
     };
     trackByKey: ReadonlyMap<string, SongResult>;
     forms: Forms;
@@ -120,6 +125,8 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
 
     // 集合动作（改名、加入歌单、收进速记簿、重扫、整理、导出、实体信息、设置封面、删除）。方案 C：带图标与优先级的项
     // 在按钮行下面的动作格放得下时直接成一格（BravaisSeamCollectionMenu），放不下的和删除留在「⋯ 更多」里。
+    const sortInput = input.sort;
+    const onlineSort = sortInput.online;
     const deleteModeOffered = Boolean(input.deleteMode);
     const deleteModeActive = Boolean(input.deleteMode?.active);
     const menu = useMemo<BravaisSeamMenuItem[]>(() => {
@@ -154,6 +161,22 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
         if (offers('resync-all-folders')) items.push({ ...quick('resync-all-folders', FolderSync), label: t('localMusic.reimport'), disabled: pending, run: runMutation(c => c.resyncAllFolders()) });
         if (offers('organize-song-info')) items.push({ ...quick('organize-song-info', WandSparkles), label: t('localMusic.organizeSongInfo'), run: runMutation(c => c.organizeSongInfo()) });
         if (offers('reorder-playlist')) items.push({ ...quick('reorder-playlist', ListOrdered), label: t('localPlaylistOrder.edit'), run: runMutation(c => c.reorderPlaylist()) });
+        // 上游排序直接放带文字的菜单项（不给 priority，不挤占上面的图标格），当前选中的那一项置灰。
+        if (sortInput.supported && onlineSort && declares('sort')) {
+            const online = onlineSort;
+            items.push({
+                id: 'sort-date-added',
+                label: t('localMusic.sortByDateAdded'),
+                disabled: online.field === 'dateAdded',
+                run: () => latest.current.sort.online?.setField('dateAdded'),
+            });
+            items.push({
+                id: 'sort-title',
+                label: t('localMusic.sortByTitle'),
+                disabled: online.field === 'title',
+                run: () => latest.current.sort.online?.setField('title'),
+            });
+        }
         // 删除模式紧跟在「调整歌曲顺序」后面（同是编辑歌单里的歌）；开着时这一项是退出。
         if (deleteModeOffered) {
             items.push({
@@ -182,7 +205,7 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
             });
         }
         return items;
-    }, [actions.capabilities.collect, collection.type, declares, deleteModeActive, deleteModeOffered, forms.openDelete, forms.openRename, isLocalFolder, offers, pending, t, view.contextTracks.length, view.displayTracks.length, view.playableTracks.length]);
+    }, [actions.capabilities.collect, collection.type, declares, deleteModeActive, deleteModeOffered, forms.openDelete, forms.openRename, isLocalFolder, offers, onlineSort, pending, sortInput.supported, t, view.contextTracks.length, view.displayTracks.length, view.playableTracks.length]);
 
     // 每日推荐的日期步进：‹ 更早 · 日期 · 更近 ›，今天还能「刷新今天」。换日期就是换内容：整面翻牌，不换层。
     // 平台有风格推荐（#938）时上面多一行「默认推荐 / 风格推荐」；看风格推荐时步进换成选中的风格，点它翻出风格选择。
@@ -325,6 +348,17 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
 
     // 标题下的描述：详情盖在集合描述上（与网格信息面板同一条规则），空的不给。
     const description = resolveCollectionDescription(collection, snapshot?.detail);
+    const sortModes = useMemo<BravaisSeamCollection['sortModes']>(() => {
+        if (!onlineSort || !sortInput.supported || !declares('sort')) return undefined;
+        const current = onlineSort.field;
+        return {
+            ariaLabel: t('localMusic.sortSongs'),
+            items: [
+                { id: 'dateAdded', label: t('localMusic.sortByDateAdded'), active: current === 'dateAdded', run: () => latest.current.sort.online?.setField('dateAdded') },
+                { id: 'title', label: t('localMusic.sortByTitle'), active: current === 'title', run: () => latest.current.sort.online?.setField('title') },
+            ],
+        };
+    }, [declares, onlineSort, sortInput.supported, t]);
     const seamCollection = useMemo<BravaisSeamCollection>(() => ({
         description,
         subscribe,
@@ -332,6 +366,7 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
         status,
         notice: notice.notice,
         daily,
+        sortModes,
         reload,
         menu,
         moreLabel: t('libraryBravaisCollection.more'),
@@ -339,7 +374,7 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
         form,
     // status / syncLine 是每次渲染新算的小对象：按它们的文案比较，免得层描述白换身份。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }), [daily, description, form, menu, notice.notice, reload, status?.tone, status?.text, subscribe, syncLine?.state, syncLine?.label, t]);
+    }), [daily, description, form, menu, notice.notice, reload, sortModes, status?.tone, status?.text, subscribe, syncLine?.state, syncLine?.label, t]);
 
     // 墙的内容规则：补页期间的循环周期（新页只翻新 slot）、有限拼贴的规划条目数、过滤身份、首屏呼吸。
     const periodCount = resolveWallPeriodCount({ itemCount: input.itemCount, totalCount, sync });
@@ -350,23 +385,33 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
         loading: projection.loading,
     }), [input.committedQuery, periodCount, projection.loading, view.isFilterActive]);
 
-    // 列表面板与聚焦卡「⋯」。
-    const sortInput = input.sort;
     const deleteModel = input.deleteMode?.model;
     const entries = useMemo<BravaisLayerEntries>(() => ({
         hasPanel: true,
         panelTitle: t('libraryBravaisCollection.panelTitle'),
         listCrumb: t('libraryBravaisCollection.listCrumb'),
         sort: sortInput.supported && declares('sort') ? {
-            field: sortInput.field,
-            fields: [
-                { value: 'fileName', label: t('localMusic.sortByFileName') },
-                { value: 'fileLastModified', label: t('localMusic.sortByModifiedDate') },
-                { value: 'albumTrack', label: t('localMusic.sortByAlbumTrack') },
-            ],
-            direction: sortInput.direction,
+            field: onlineSort ? onlineSort.field : sortInput.field,
+            fields: onlineSort
+                ? ONLINE_TRACK_SORT_FIELDS.map(field => ({
+                    value: field,
+                    label: t(field === 'title' ? 'localMusic.sortByTitle' : 'localMusic.sortByDateAdded'),
+                }))
+                : LOCAL_TRACK_SORT_FIELDS.map(field => ({
+                    value: field,
+                    label: t(field === 'fileName'
+                        ? 'localMusic.sortByFileName'
+                        : field === 'fileLastModified' ? 'localMusic.sortByModifiedDate' : 'localMusic.sortByAlbumTrack'),
+                })),
+            direction: onlineSort ? null : sortInput.direction,
             directionLabel: sortInput.direction === 'asc' ? t('localMusic.sortAscending') : t('localMusic.sortDescending'),
-            setField: field => latest.current.sort.setField(field as LocalSongFolderSortField),
+            setField: (field: string) => {
+                if (latest.current.sort.online) {
+                    if (field === 'dateAdded' || field === 'title') latest.current.sort.online.setField(field);
+                    return;
+                }
+                latest.current.sort.setField(field as LocalSongFolderSortField);
+            },
             toggleDirection: () => latest.current.sort.setDirection(latest.current.sort.direction === 'asc' ? 'desc' : 'asc'),
         } : undefined,
         menuFor: key => {
@@ -401,7 +446,7 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
             disabled: pending || view.displayTracks.length === 0,
             enter: () => latest.current.deleteMode?.toggle(),
         } : undefined,
-    }), [declares, deleteModeActive, deleteModeOffered, deleteModel, formState, forms.cancel, input.query, isDaily, pending, sortInput.direction, sortInput.field, sortInput.supported, t, view.displayTracks.length]);
+    }), [declares, deleteModeActive, deleteModeOffered, deleteModel, formState, forms.cancel, input.query, isDaily, onlineSort, pending, sortInput.direction, sortInput.field, sortInput.supported, t, view.displayTracks.length]);
 
     return { seamCollection, filter, wall, entries, matchLabel };
 };

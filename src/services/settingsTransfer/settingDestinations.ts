@@ -199,6 +199,8 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     // How the local library's track list is ordered.
     'local_track_sort_field': bundle('home', 'string'),
     'local_track_sort_direction': bundle('home', 'string'),
+    // How an online collection with provider-side sorting is ordered.
+    'online_track_sort_field': bundle('home', 'string'),
     // The scratchpad's handle is a panel control, not the notes themselves (those are the user's
     // own text and stay on the machine: local below).
     'scratchpad_show_handle': bundle('home', 'boolean', { notInConfig: SCRATCHPAD_HANDLE_NOT_ON_OBS }),

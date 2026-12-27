@@ -96,3 +96,27 @@ describe('local track sort store', () => {
         vi.unstubAllGlobals();
     });
 });
+
+describe('online track sort store', () => {
+    it('defaults to dateAdded, falls back on unknown values and persists title separately from local sort', async () => {
+        const storage = new Map<string, string>([['local_track_sort_field', 'fileName']]);
+        vi.stubGlobal('window', {});
+        vi.stubGlobal('localStorage', {
+            getItem: (key: string) => storage.get(key) ?? null,
+            setItem: (key: string, value: string) => storage.set(key, value),
+        });
+        vi.resetModules();
+        const { useOnlineTrackSortStore } = await import('@/library/core/directory/useOnlineTrackSortStore');
+
+        expect(useOnlineTrackSortStore.getState().field).toBe('dateAdded');
+        useOnlineTrackSortStore.getState().setField('title');
+        expect(storage.get('online_track_sort_field')).toBe('title');
+        expect(storage.get('local_track_sort_field')).toBe('fileName');
+
+        storage.set('online_track_sort_field', 'fileName');
+        vi.resetModules();
+        const { useOnlineTrackSortStore: reloaded } = await import('@/library/core/directory/useOnlineTrackSortStore');
+        expect(reloaded.getState().field).toBe('dateAdded');
+        vi.unstubAllGlobals();
+    });
+});

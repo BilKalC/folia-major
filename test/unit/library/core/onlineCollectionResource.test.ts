@@ -475,6 +475,27 @@ describe('online collection resource: ownership', () => {
         expect(resource.getSnapshot().revision).toBe('2000||12');
     });
 
+    it('refetches on a tracksSort change and drops pages arriving in the previous order', async () => {
+        const firstPage = deferred<OmniPage<SongResult>>();
+        const h = harness(songs(200), {
+            getCollectionTracks: vi.fn(async (collection, page) => {
+                if (collection.tracksSort === 'title') return pageOf(songs(200, 'title'), page.limit, page.offset);
+                return page.offset === 0 ? pageOf(songs(200, 'added'), 150, 0) : firstPage.promise;
+            }),
+        });
+        const resource = createOnlineCollectionResource('k', h.deps);
+        const added = playlist({ tracksUpdatedAt: undefined, trackCount: 200, tracksSort: 'dateAdded' });
+        resource.ensure(added, {});
+        await settle();
+        resource.ensure({ ...added, tracksSort: 'title' }, {});
+        await settle();
+        firstPage.resolve(pageOf(songs(50, 'added-tail'), 1000, 150));
+        await settle();
+
+        expect(ids(resource.getSnapshot().tracks)).toEqual(ids(songs(200, 'title')));
+        expect(resource.getSnapshot().tracks.every(track => !String(track.id).startsWith('added'))).toBe(true);
+    });
+
     it('ignores everything that arrives after dispose', async () => {
         const firstPage = deferred<OmniPage<SongResult>>();
         const h = harness([], { getCollectionTracks: vi.fn(() => firstPage.promise) });

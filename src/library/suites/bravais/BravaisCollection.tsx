@@ -12,6 +12,8 @@ import { useCollectionView } from '../../core/collection/useCollectionView';
 import { useCollectionActions } from '../../core/collection/mutations/useCollectionActions';
 import { useCollectionMutationSnapshot } from '../../core/collection/mutations/useCollectionMutations';
 import { useLocalTrackSortStore } from '../../core/directory/useLocalTrackSortStore';
+import { useOnlineTrackSortStore } from '../../core/directory/useOnlineTrackSortStore';
+import type { CollectionTrackSortField } from '../../../utils/localSongSorting';
 import { useGridSurfaceRegistration } from '../../../hooks/useGridSurfaceRegistration';
 import { canResolveSongCatalogRef, resolveCollectionArtistCatalogId } from '../../../services/onlineMusic/catalogRefs';
 import { useNavigationPageKey } from '../../../components/app/playing-song-locator/useNavigationPageKey';
@@ -69,10 +71,21 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
     const filter = useBravaisCollectionFilter({ sessionKey, isActive });
     // 与网格、TUI 同一条规则：只有本地文件夹（含「全部歌曲」）按本地排序。
     const supportsLocalTrackSorting = collection.source === 'local' && collection.type === 'folder';
+    const supportsOnlineTrackSorting = collection.source === 'online' && collection.tracksSortable === true;
     const sortField = useLocalTrackSortStore(state => state.field);
     const sortDirection = useLocalTrackSortStore(state => state.direction);
     const setSortField = useLocalTrackSortStore(state => state.setField);
     const setSortDirection = useLocalTrackSortStore(state => state.setDirection);
+    const onlineSortField = useOnlineTrackSortStore(state => state.field);
+    const setOnlineSortField = useOnlineTrackSortStore(state => state.setField);
+    const handleSortField = useCallback((field: CollectionTrackSortField) => {
+        if (field === 'dateAdded' || field === 'title') setOnlineSortField(field);
+        else setSortField(field);
+    }, [setOnlineSortField, setSortField]);
+    const onlineSort = useMemo(
+        () => (supportsOnlineTrackSorting ? { field: onlineSortField, setField: setOnlineSortField } : undefined),
+        [onlineSortField, setOnlineSortField, supportsOnlineTrackSorting],
+    );
     const localSongsById = useMemo(() => new Map(localSongs?.map(song => [song.id, song])), [localSongs]);
     const localSort = useMemo(() => (
         supportsLocalTrackSorting ? { songsById: localSongsById, field: sortField, direction: sortDirection } : null
@@ -144,16 +157,17 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
     const surfaceParams = buildCoreSurfaceParams({
         declaredActions,
         supportsLocalTrackSorting,
+        supportsOnlineTrackSorting,
         canReloadOnlineCollection: actions.capabilities.reload.enabled,
         filteredTrackCount: view.contextTracks.length,
         isFilterActive: view.isFilterActive,
-        sortField,
+        sortField: supportsOnlineTrackSorting ? onlineSortField : sortField,
         sortDirection,
         playFiltered: actions.playScope,
         shufflePlayFiltered: declaredActions.actions.includes('shuffle-scope') ? actions.shuffleScope : undefined,
         enqueueFiltered: actions.enqueueScope,
         collectFiltered: actions.capabilities.collect ? actions.collectScope : undefined,
-        setSortField,
+        setSortField: handleSortField,
         setSortDirection,
         reloadOnlineCollection: actions.reload,
         mutationSnapshot,
@@ -219,11 +233,12 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
         committedQuery: filter.committedQuery,
         setQuery: filter.setQuery,
         sort: {
-            supported: supportsLocalTrackSorting,
+            supported: supportsLocalTrackSorting || supportsOnlineTrackSorting,
             field: sortField,
             direction: sortDirection,
             setField: setSortField,
             setDirection: setSortDirection,
+            ...(onlineSort ? { online: onlineSort } : {}),
         },
         trackByKey,
         forms,

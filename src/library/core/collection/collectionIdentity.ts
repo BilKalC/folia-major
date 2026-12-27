@@ -26,6 +26,18 @@ export const collectionKey = (collection: LibraryCollectionIdentity | null | und
     return `${collection.source}:${collection.type}:${String(collection.id)}`;
 };
 
+/**
+ * The order a provider was asked to read an online collection in. It is part of the resource
+ * identity for collections that support it: switching fields reloads rather than reusing tracks
+ * that arrived in another order. The prefix stays out unless a sort was asked for, so legacy
+ * revisions do not change.
+ */
+export const collectionSortKey = (
+    collection: { readonly source?: unknown; readonly tracksSort?: string | number | boolean | null | undefined } | null | undefined,
+): string => (collection && collection.source === 'online' && collection.tracksSort
+    ? `|sort:${collection.tracksSort}`
+    : '');
+
 /** 写进浏览器地址栏的集合路径；只用于展示与分享，恢复走 history.state。 */
 export const collectionHashPath = (collection: LibraryCollectionIdentity): string => {
     const id = encodeURIComponent(String(collection.id));
@@ -40,12 +52,15 @@ export const collectionHashPath = (collection: LibraryCollectionIdentity): strin
  * 与 GridView 触发重新加载的依赖是同一组字段。
  */
 export const collectionRevision = (
-    collection: Pick<LibraryCollectionDescriptor, 'tracksUpdatedAt' | 'updatedAt' | 'trackCount'> | null | undefined,
-): string => (
-    collection
+    collection: Pick<LibraryCollectionDescriptor, 'tracksUpdatedAt' | 'updatedAt' | 'trackCount'>
+        & { source?: unknown; tracksSort?: string | number | boolean | null } | null | undefined,
+): string => {
+    const base = collection
         ? `${collection.tracksUpdatedAt ?? ''}|${collection.updatedAt ?? ''}|${collection.trackCount ?? ''}`
-        : ''
-);
+        : '';
+    const sortKey = collectionSortKey(collection);
+    return sortKey ? `${sortKey}|${base}` : base;
+};
 
 /** 是不是云盘集合（类型为 cloud，或 id 为 -100）；缓存键、变更能力与网格都按它区分云盘。 */
 export const isCloudDriveCollection = (collection: Pick<OnlineGridViewCollectionDescriptor, 'type' | 'id'>): boolean => (

@@ -166,6 +166,7 @@ exports[`store contract > keeps every localStorage key the stores read or write 
   "nebbia_tuning",
   "nomand_background_tuning",
   "obs_keep_main_window_animation",
+  "online_track_sort_field",
   "open_player_on_launch",
   "partita_tuning",
   "pendolo_tuning",

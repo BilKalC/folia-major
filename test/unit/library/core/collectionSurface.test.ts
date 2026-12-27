@@ -11,6 +11,7 @@ import { LIBRARY_ACTION_IDS } from '@/library/core/suite/librarySuites';
 import { EMPTY_COLLECTION_MUTATION_SNAPSHOT } from '@/library/core/collection/mutations/collectionMutationCapabilities';
 import type { LibraryDeclaredActions } from '@/library/core/suite/suite.contract';
 import { resolveCollectionSyncCounts } from '@/library/core/collection/collectionProgress';
+import type { GridSurfaceActionId } from '@/types/gridCommandSurface';
 
 // test/unit/library/core/collectionSurface.test.ts
 // 只有核心动作的 renderer（没有信息面板、侧栏、编辑模式）注册到命令面板时，
@@ -18,6 +19,7 @@ import { resolveCollectionSyncCounts } from '@/library/core/collection/collectio
 
 const core = (overrides: Partial<Parameters<typeof buildCoreSurfaceParams>[0]> = {}) => buildCoreSurfaceParams({
     supportsLocalTrackSorting: false,
+    supportsOnlineTrackSorting: false,
     canReloadOnlineCollection: true,
     filteredTrackCount: 3,
     isFilterActive: false,
@@ -45,6 +47,11 @@ describe('core collection surface', () => {
     it('adds the local sort actions when the collection supports them', () => {
         expect(buildGridSurfaceState(core({ supportsLocalTrackSorting: true, canReloadOnlineCollection: false })).availableActions)
             .toEqual(['play-filtered', 'enqueue-filtered', 'sort-file-name', 'sort-modified-date', 'sort-album-track', 'sort-toggle-direction']);
+    });
+
+    it('adds only the provider fields for an online collection, without a direction toggle', () => {
+        expect(buildGridSurfaceState(core({ supportsOnlineTrackSorting: true, canReloadOnlineCollection: false })).availableActions)
+            .toEqual(['play-filtered', 'enqueue-filtered', 'sort-date-added', 'sort-title']);
     });
 
     it('refuses renderer-only actions and dispatches core ones', () => {
@@ -85,7 +92,7 @@ describe('core collection surface', () => {
 
 /** 网格那样什么分支都打开的参数：每个命令都可用，好看出声明过滤掉了哪些。 */
 const everything = (declaredActions?: LibraryDeclaredActions): GridSurfaceParams => ({
-    ...core({ supportsLocalTrackSorting: true }),
+    ...core({ supportsLocalTrackSorting: true, supportsOnlineTrackSorting: false }),
     hasInfoPanel: true,
     hasTrackList: true,
     canResyncFolder: true,
@@ -115,8 +122,12 @@ describe('suite-declared actions on the command surface', () => {
         }
     });
 
-    it('publishes everything the branch allows when no declaration is given', () => {
-        expect(buildGridSurfaceState(everything()).availableActions).toHaveLength(Object.keys(GRID_SURFACE_ACTION_SOURCES).length);
+    it('publishes every branch action when no declaration is given', () => {
+        const localSort = ['sort-file-name', 'sort-modified-date', 'sort-album-track', 'sort-toggle-direction'];
+        const state = buildGridSurfaceState(everything());
+        expect(new Set(state.availableActions))
+            .toEqual(new Set(Object.keys(GRID_SURFACE_ACTION_SOURCES).filter(action => !['sort-date-added', 'sort-title'].includes(action))));
+        expect(localSort.every(action => state.availableActions.includes(action as GridSurfaceActionId))).toBe(true);
     });
 
     it('publishes only declared actions: the declaration intersects the core capability', () => {

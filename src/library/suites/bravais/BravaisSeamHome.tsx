@@ -101,6 +101,8 @@ const SECTION_ICONS: Record<string, React.ComponentType<{ 'aria-hidden'?: boolea
     albums: DiscAlbum,
     artists: MicVocal,
     playlists: Library,
+    'library-songs': ListMusic,
+    'library-songs:jump': ListMusic,
     'recently-added': CalendarPlus,
     'recently-played': History,
     // 首页 Folia 的标签页签（速记簿「时刻」里打的标签）。

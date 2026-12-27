@@ -53,6 +53,13 @@ describe('online tracks cache keys', () => {
         expect(resolveOnlineTracksTargetTime({ updatedAt: 1 })).toBe(1);
         expect(resolveOnlineTracksTargetTime({})).toBe(0);
     });
+
+    it('separates ordered playlist snapshots from the default-order key', () => {
+        expect(resolveOnlineTracksCacheSuffix({ type: 'playlist', id: 42, tracksSort: 'dateAdded' }))
+            .toBe('playlist_tracks_42');
+        expect(resolveOnlineTracksCacheSuffix({ type: 'playlist', id: 42, tracksSort: 'title' }))
+            .toBe('playlist_tracks_42_title');
+    });
 });
 
 describe('online tracks cache entries', () => {

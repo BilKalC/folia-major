@@ -1,5 +1,6 @@
 import type { LocalLibraryGroup } from '../../../types';
 import type {
+    CollectionTracksSortField,
     OnlineProviderId,
     ProviderArtistSummary,
     ProviderCollection,
@@ -38,6 +39,8 @@ export interface BaseGridViewCollectionDescriptor {
     updatedAt?: number;
     tracksUpdatedAt?: number;
     isLiked?: boolean;
+    /** The provider can order this collection's tracks itself; the host sets `tracksSort` for it. */
+    tracksSortable?: boolean;
     providerData?: ProviderCollection['providerData'];
     creator?: ProviderUser;
     albumArtist?: string;
@@ -77,6 +80,8 @@ export interface OnlineGridViewCollectionDescriptor extends BaseGridViewCollecti
     source: 'online';
     providerId: OnlineProviderId;
     raw?: any;
+    /** The field the provider was asked to order this collection by; honoured only when `tracksSortable`. */
+    tracksSort?: CollectionTracksSortField;
 }
 
 export type GridViewCollectionDescriptor =

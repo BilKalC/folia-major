@@ -25,6 +25,9 @@ export type LibraryHomeSpecialKind =
 /** 卡片来自哪个来源（同一种身份字段在不同来源里含义不同：本地「我喜欢」与 Navidrome 虚拟歌单都是 isVirtual 的歌单）。 */
 export type LibraryHomeCardSource = 'online' | 'local' | 'navidrome';
 
+/** 上游自带「全部歌曲」虚拟歌单的身份 id；与本地「全部歌曲」的 id 不同。 */
+export const ONLINE_ALL_SONGS_COLLECTION_ID = 'library-songs';
+
 /** 固定的先后（直达入口按它排）。 */
 export const LIBRARY_HOME_SPECIAL_ORDER: readonly LibraryHomeSpecialKind[] = [
     'liked',
@@ -56,6 +59,7 @@ export const resolveLibraryHomeSpecial = (card: SpecialCardFields, source: Libra
             if (card.type === 'cloud') return 'cloud';
             // provider 把「我喜欢的音乐」标成 isLiked（网易云 specialType liked、酷狗 is_liked、波点 liked）。
             if (card.type !== 'album' && isLikedCollection(card.raw)) return 'liked';
+            if (card.type === 'playlist' && card.id === ONLINE_ALL_SONGS_COLLECTION_ID) return 'all-songs';
             return null;
         case 'local':
             if (card.type === 'folder' && card.id === LOCAL_ALL_SONGS_ID) return 'all-songs';

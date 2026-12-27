@@ -46,6 +46,13 @@ describe('home special cards', () => {
         expect(resolveLibraryHomeSpecial({ id: 'al', type: 'album', raw: { isLiked: true } }, 'online')).toBeNull();
     });
 
+    it('online: the provider library playlist is an all-songs shortcut, not a liked or local one', () => {
+        const [card] = buildOnlinePlaylistCards([collection({ id: 'library-songs', name: 'Whatever name' })], t);
+        expect(resolveLibraryHomeSpecial(card, 'online')).toBe('all-songs');
+        expect(resolveLibraryHomeSpecial({ id: 'library-songs', type: 'album' }, 'online')).toBeNull();
+        expect(resolveLibraryHomeSpecial({ id: 'library-songs', type: 'playlist' }, 'local')).toBeNull();
+    });
+
     it('online: an extra provider radio is its own kind, the Personal FM and plain scenes stay as they were', () => {
         const radio = buildOnlineRadioCards({
             dailyCoverUrl: '',
