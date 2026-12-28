@@ -1,0 +1,125 @@
+name: Publish Existing Build to Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Existing canary workflow run ID whose artifacts should be published'
+        required: true
+        default: '52147563820'
+        type: string
+      release_tag:
+        description: 'Release tag to create'
+        required: true
+        default: 'v0.8.6-apple-sort.1'
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    name: Publish prebuilt installers
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Windows artifacts
+        uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          name: cielo-main-82aeddc-windows-latest
+          path: artifacts/windows
+
+      - name: Download macOS artifacts
+        uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          name: cielo-main-82aeddc-macos-latest
+          path: artifacts/macos
+
+      - name: Download Linux x64 artifacts
+        uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          name: cielo-main-82aeddc-ubuntu-latest
+          path: artifacts/linux-x64
+
+      - name: Download Linux arm64 artifacts
+        uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          name: cielo-main-82aeddc-ubuntu-24.04-arm
+          path: artifacts/linux-arm64
+
+      - name: Collect installers and extract Windows Apple Music companion
+        run: |
+          set -euo pipefail
+          mkdir -p release-files companion-win
+          find artifacts -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' -o -name '*.tar.gz' \) -exec cp {} release-files/ \;
+          ls -lh release-files/
+          WIN_EXE="$(find artifacts/windows -maxdepth 2 -name '*.exe' | head -n 1)"
+          mkdir -p nsis-extract
+          7z x "$WIN_EXE" -onsis-extract -y >/dev/null
+          APP_7Z="$(find nsis-extract -maxdepth 2 -name 'app*.7z' | head -n 1 || true)"
+          if [[ -n "$APP_7Z" ]]; then
+            mkdir -p app-unpack
+            7z x "$APP_7Z" -oapp-unpack -y >/dev/null
+            COMP_DIR="$(dirname "$(find app-unpack -name 'FoliaAppleMusicCompanion.exe' | head -n 1)")"
+          else
+            COMP_DIR="$(dirname "$(find nsis-extract -name 'FoliaAppleMusicCompanion.exe' | head -n 1)")"
+          fi
+          echo "Companion dir: $COMP_DIR"
+          for f in \
+            FoliaAppleMusicCompanion.exe \
+            FoliaAppleMusicCompanion.exe.config \
+            Microsoft.Web.WebView2.Core.dll \
+            Microsoft.Web.WebView2.WinForms.dll \
+            WebView2Loader.dll; do
+            cp "$COMP_DIR/$f" companion-win/
+          done
+          ls -lh companion-win/
+
+      - name: Upload companion runtime bundle
+        uses: actions/upload-artifact@v6
+        with:
+          name: apple-music-companion-win-x64
+          path: companion-win/
+          retention-days: 3
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          cat > release-notes.md <<'EOF'
+          基于 [chthollyphile/folia-major](https://github.com/chthollyphile/folia-major) 的非官方个人修改版（AGPL-3.0），与官方团队无关。
+
+          ### 本版新增（Apple Music 资料库排序）
+          - 资料库目录与侧栏「直达」新增 **「04 全部歌曲」** 入口，一键打开整个 Apple Music 曲库（不打乱当前页签）。
+          - 在线资料库歌曲支持按 **「添加时间」**（最新收藏优先，由 Apple Music 服务端返回）和 **「标题」** 排序。
+          - 支持排序按钮、Bravais 信息区切换、「列表」面板下拉框与命令面板（`Ctrl/Cmd + K`）多种入口，并自动记忆排序偏好。
+
+          ### 下载哪个文件？
+          - **Windows**：下载 `Folia-Setup-*.exe`（NSIS 安装程序）。
+          - **macOS**：Apple 芯片（M 系列）选 `*-arm64.dmg`；Intel 芯片选 `*-x64.dmg`。
+          - **Linux**：按架构选择 `.deb`、`.rpm` 或 `.tar.gz`。
+
+          ### 使用须知
+          1. **非官方修改版**：本构建对应源码提交 `82aeddca`（另含 README 文档更新）。若应用内提示上游更新，请勿直接覆盖安装，否则自定义功能会被官方版替换。
+          2. **Apple Music 使用条件**：需在桌面端登录你自己的 Apple Music 账号（需有效订阅），依赖随安装包附带的本地伴侣程序运行。
+          3. **未签名提示**：安装包未购买商业代码签名证书。Windows 若弹出 SmartScreen「未知发布者」，请点击「更多信息 → 仍要运行」；macOS 首次打开可在「系统设置 → 隐私与安全性」中选择「仍要打开」。
+          EOF
+          gh release delete "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" --cleanup-tag --yes >/dev/null 2>&1 || true
+          shopt -s nullglob
+          FILES=(release-files/*)
+          gh release create "${RELEASE_TAG}" "${FILES[@]}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --target main \
+            --title "Folia Apple Music 资料库排序版 (${RELEASE_TAG})" \
+            --notes-file release-notes.md \
+            --prerelease
