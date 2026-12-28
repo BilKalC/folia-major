@@ -1,19 +1,20 @@
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/b5d0e863-48be-497b-b0e9-4bd8d8ce9bf0" alt="Folia" width="100%" />
+  <img src="./img/apple-music-sort-banner.png" alt="Folia · Apple Music 资料库排序版" width="100%" />
 </p>
 
 <div align="center">
-<a href="https://trendshift.io/repositories/71740?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-71740" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/71740" alt="chthollyphile%2Ffolia-major | Trendshift" width="250" height="55"/></a>
 
-# Folia
+# Folia · Apple Music 资料库排序版
 
 Lyrics Reimagined // 辞曲新境
 
+基于 [chthollyphile/folia-major](https://github.com/chthollyphile/folia-major) 的非官方个人修改版（AGPL-3.0）
+
 简体中文 | [English](README.en.md)
 
-[![GitHub release](https://img.shields.io/github/v/release/chthollyphile/folia-major?label=release)](https://github.com/chthollyphile/folia-major/releases)
-[![License](https://img.shields.io/github/license/chthollyphile/folia-major)](https://github.com/chthollyphile/folia-major/blob/main/LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/chthollyphile/folia-major?style=social)](https://github.com/chthollyphile/folia-major/stargazers)
+[![GitHub release](https://img.shields.io/github/v/release/BilKalC/folia-major?label=%E6%9C%AC%E4%BF%AE%E6%94%B9%E7%89%88)](https://github.com/BilKalC/folia-major/releases)
+[![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](./LICENSE)
+[![Upstream](https://img.shields.io/github/stars/chthollyphile/folia-major?style=social&label=%E4%B8%8A%E6%B8%B8%20Folia)](https://github.com/chthollyphile/folia-major)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D24-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/chthollyphile/folia-major)
 [![Discord](https://img.shields.io/discord/1541051241822687232?logo=discord&logoColor=white&label=Join%20our%20Discord)](https://discord.gg/dMDBTHxeKd)
@@ -21,15 +22,70 @@ Lyrics Reimagined // 辞曲新境
 [![All Contributors](https://img.shields.io/badge/all_contributors-35-orange.svg?style=flat-square)](CONTRIBUTORS.md)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
-[获取方式](https://github.com/chthollyphile/folia-major#%E8%8E%B7%E5%8F%96%E6%96%B9%E5%BC%8F)
+[本版新增功能](#-本修改版新增了什么)
 ·
-[Vercel 部署](https://vercel.com/new/clone?repository-url=https://github.com/chthollyphile/folia-major)
+[本版下载](https://github.com/BilKalC/folia-major/releases)
 ·
-[使用指南](https://folia-site.cielaniska.top/guide/)
+[获取方式](#获取方式)
+·
+[官方使用指南](https://folia-site.cielaniska.top/guide/)
 ·
 [技术说明](docs/technical.md)
 
 </div>
+
+
+> [!IMPORTANT]
+> **非官方修改版声明**
+> 本仓库基于 [chthollyphile/folia-major](https://github.com/chthollyphile/folia-major)（AGPL-3.0）修改，与官方团队无关。
+> 保留原版全部播放与歌词动画能力，专为 **Apple Music 桌面端**补上官方桌面客户端没有的「按添加时间排序」和资料库「全部歌曲」直达。
+
+## ✨ 本修改版新增了什么
+
+用 Apple Music 听歌时，Folia 官方版只能围着专辑、推荐歌单转；而 Apple Music 自己的电脑客户端，连「按添加时间排列全部收藏歌曲」都做不到（这个排序只有 Apple Music 网页版才有）。本修改版把这块补上了。
+
+| 你关心的场景 | Folia 官方版 | 本修改版 |
+| --- | --- | --- |
+| 浏览整个 Apple Music 资料库 | 没有直达入口，只能翻专辑/歌单或去网页版 | 资料库目录固定显示「全部歌曲」，一键直达 |
+| 按「添加时间」排序（最新收藏优先） | 不支持 | 支持（由 Apple Music 上游直接按添加时间返回） |
+| 按「标题」排序资料库 | 不支持 | 支持（按歌名排序） |
+| 重开软件记住排序方式 | — | 自动记忆，且与本地文件夹的排序互不干扰 |
+
+### 功能示意
+
+<!-- 当前为 UI 示意图；如需替换为真机截图，同名覆盖 img/apple-music-all-songs.png 与 img/apple-music-sort-menu.png 即可 -->
+<table>
+  <tr>
+    <td width="50%">
+      <img src="./img/apple-music-all-songs.png" alt="资料库新增「04 全部歌曲」入口" />
+      <p align="center"><sub><strong>① 资料库目录新增「04 全部歌曲」</strong>，点击直接打开整个曲库，不切换当前页签</sub></p>
+    </td>
+    <td width="50%">
+      <img src="./img/apple-music-sort-menu.png" alt="排序菜单支持「添加时间」与「标题」" />
+      <p align="center"><sub><strong>② 排序菜单支持「添加时间」与「标题」</strong>，由 Apple Music 服务端排序返回</sub></p>
+    </td>
+  </tr>
+</table>
+
+### 三步上手
+
+1. **找到「全部歌曲」入口**：登录 Apple Music 后进入「资料库」，在右侧目录列表的最下方（侧栏「直达」里也有）会看到 **04 全部歌曲**。点击它会直接打开你的整个 Apple Music 曲库，**不会切换或打乱你当前所在的页签**。
+2. **切换排序方式**（三种位置随便挑顺手的）：
+   - 点列表工具栏右侧的**排序图标按钮**（日历/字母图标），在弹出的菜单里选 **添加时间** 或 **标题**；
+   - 在 Bravais 书背/宽信息条视图下，直接点标题信息区的 **添加时间 / 标题** 切换按钮，或点「⋯」菜单底部的同名选项；
+   - 打开 **「列表」面板**，用顶部的排序下拉框切换。
+3. **命令面板（键盘党）**：按 `Ctrl + K`（macOS 为 `Cmd + K`）打开命令面板，输入「添加时间」或「按标题」，直接执行 **「按添加时间排序」** 或 **「按标题排序」**。
+
+> [!NOTE]
+> - 排序结果由 **Apple Music 上游接口直接下发顺序**（添加时间为最新添加在前，标题按平台默认顺序），所以在线曲库只提供这两个排序字段，没有本地的「正序/倒序反转」按钮；切换排序时会向平台重新拉取列表，收藏歌曲很多时请稍候几秒。
+> - **使用前提**：仅支持**桌面安装版（Windows / macOS）**并登录你自己的 Apple Music 账号（需有效订阅）。Apple Music 依赖本地伴侣程序运行：如果登录时提示 `Apple Music runtime-unavailable`（本地服务未启动），请确认是从完整安装包安装运行，而不是只拷了单个网页文件。
+> - **未签名提示**：安装包未购买商业代码签名证书，Windows 首次运行若弹出 SmartScreen「未知发布者」，点「更多信息 → 仍要运行」即可。
+
+### 下载本修改版
+
+> [!TIP]
+> - **GitHub Releases**：[前往本仓库 Releases 下载](https://github.com/BilKalC/folia-major/releases)（认准 `BilKalC/folia-major` 名下发布、并附带说明的安装包）。
+> - 只想自己用、不想找安装包，也可以在本地克隆本仓库后运行源码版：`npm ci` 后执行 `npm run dev:electron`。
 
 ## 项目简介
 
@@ -42,10 +98,7 @@ Folia是一个以全屏沉浸式歌词播放为核心的在线音乐播放器，
 ## 快速下载
 
 > [!TIP]
-> - **GitHub**：[Latest Release](https://github.com/chthollyphile/folia-major/releases/latest)，提供 Windows / macOS / Linux 全平台安装包。
-> - **网盘**：[夸克网盘](https://pan.quark.cn/s/6e4c6fa3bc6f) · [百度云](https://pan.baidu.com/s/1f0x3g-8PMcNCO-TJ5z1rPw?pwd=flia)（提取码 `flia`），适合国内网络，仅提供 Windows 与 Apple silicon 的正式版安装包。
->
-> 更多获取方式（Web 部署、Docker、AUR、Flatpak、移动端）见下方 [获取方式](#获取方式)。
+> - **本修改版**：请前往 [本仓库 Releases](https://github.com/BilKalC/folia-major/releases) 下载由本仓库构建的版本。下方「获取方式」中的官方 Release、网盘和 Vercel 链接均指向**不含本排序功能**的官方原版。
 
 ## 展示
 
@@ -56,7 +109,7 @@ Folia是一个以全屏沉浸式歌词播放为核心的在线音乐播放器，
 在浏览器里直接试用：[folia-ce.cn](https://folia-ce.cn/)
 
 > [!NOTE]
-> 这是社区部署的演示站，仅供体验，部署来源为 [furry-maimai-fork/folia-web](https://github.com/furry-maimai-fork/folia-web)。它包含社区作者自己的改动，与官方 Web 版并不完全一致；使用中遇到问题请反馈到该社区仓库。长期使用建议下载桌面版或自行部署。
+> 这是社区部署的演示站，**不含本修改版的 Apple Music 排序功能**，仅供体验。部署来源为 [furry-maimai-fork/folia-web](https://github.com/furry-maimai-fork/folia-web)。它包含社区作者自己的改动，与官方 Web 版并不完全一致；使用中遇到问题请反馈到该社区仓库。长期使用建议下载桌面版或自行部署。
 
 ### 演示视频
 
@@ -136,54 +189,52 @@ https://github.com/user-attachments/assets/704f195a-2194-434b-86e8-8f36290e5cc4
 
 ## 获取方式
 
-桌面版内置前后端运行环境，适合希望即装即用的用户。
+> [!IMPORTANT]
+> 下面默认提供的是**本修改版（含 Apple Music 资料库排序）**的获取方式。上游官方的 Releases、夸克/百度网盘、Vercel/Cloudflare 一键部署按钮，安装/部署出来的都是**官方原版**，不包含本仓库的新增排序功能。
 
-### 一键部署
+### 下载本修改版桌面安装包
 
-如果你希望快速上线 Web 版本，请阅读 [Vercel 一键部署指南](https://folia-site.cielaniska.top/guide/deploy-vercel) 来创建项目
+- **Windows / macOS / Linux**：前往 [本仓库 Releases](https://github.com/BilKalC/folia-major/releases) 页面下载已发布的安装包。
+- **自行打包**：克隆本仓库后执行 `npm ci && npm run build`（桌面打包脚本见 `package.json` 的 `build:electron*`），或在本仓库 GitHub Actions 中手动运行 `Publish Cielo Canary` 生成安装包。
+- **Apple Music 说明**：Apple Music 播放依赖本地伴侣程序（Windows 为 WebView2 宿主，macOS 为原生伴侣），只随桌面安装版提供。
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/chthollyphile/folia-major) 
+<details>
+<summary>上游官方原版下载 / 网盘 / Web 部署（不含本修改版的排序功能，点击展开）</summary>
 
-项目也支持一键部署到 Cloudflare，请参考 Vercel 的部署教程进行相应调整。
+### 官方原版直接下载
+
+- **Windows / macOS / Linux**: 最新版本的安装包请前往 [官方 Releases 页面](https://github.com/chthollyphile/folia-major/releases/latest) 下载。
+- **Arch Linux**: 可通过 AUR 获取 [folia-major-bin](https://aur.archlinux.org/packages/folia-major-bin)。
+- **Flatpak**: 社区提供的第三方 flatpak，详情见 [Flatpark](https://flatpark.org/apps/top.izuna.foliamajor/)。
+
+> [!IMPORTANT]
+> 如果国内网络从 GitHub Releases 下载较慢，可以使用 [夸克网盘](https://pan.quark.cn/s/6e4c6fa3bc6f) 或 [百度云](https://pan.baidu.com/s/1f0x3g-8PMcNCO-TJ5z1rPw?pwd=flia) 下载。网盘链接仅提供 Windows 与 Apple silicon 的官方正式版安装包（不含本修改功能）。
+
+### 官方原版 Web 部署（Vercel / Cloudflare / Docker）
+
+Web 版不含桌面端 Apple Music 伴侣程序，无法使用本修改版的 Apple Music 资料库排序流程；如你只需其他音源（酷狗、QQ 音乐等）的网页播放，可参考官方一键部署：
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/chthollyphile/folia-major)
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/chthollyphile/folia-major)
 
-Vercel 与 Cloudflare 上的 QQ 音乐不再需要额外部署一个常驻 API 实例：把 `VITE_QQ_API_BASE` 填成 `/api/qq`，再配一个 `QQ_SESSION_SECRET`（服务端密钥，**不加 `VITE_` 前缀**）即可。这种形态支持微信扫码和手机 QQ 扫码登录（手机 QQ 扫码要 qq-music-api 3.3.3 或更高版本），且播放前必须先登录；Cloudflare 上可以再绑定一个 Durable Object，让 QQ 扫码改走长连接，并多一个 QQ 音乐 App 扫码。完整步骤、平台差异和排错方法见 [QQ 音乐部署指南](docs/qq-music-deployment.md)。
+- [Vercel 部署教程](https://folia-site.cielaniska.top/guide/deploy-vercel)（若 fork 后自行部署，请把仓库地址换成你自己的 fork 地址）
+- [Docker Compose 全栈部署](deploy/docker/README.md)
+- 网易云音乐在官方 Web 版中需安装第三方模组 [folium-netease](https://github.com/irtrdr/folium-netease)，详见[官方说明](https://github.com/chthollyphile/folia-major#获取方式)。
 
-自托管用户可以使用 [Docker Compose 全栈部署](deploy/docker/README.md)。本地音乐目录访问依赖可信 HTTPS 安全上下文，部署文档包含 NAS 反向代理和证书要求。
+</details>
 
-Web 版和 Docker 堆栈自带的在线音源是酷狗和 QQ 音乐，网易云不再随 Folia 发布。要在自己部署的网页版里用网易云，推荐社区模组 [folium-netease](https://github.com/irtrdr/folium-netease)（第三方维护）：Docker 用它的镜像和 compose 覆盖文件，见 [Docker 部署文档的「网易云」](deploy/docker/README.md#网易云)；Vercel、Cloudflare 等静态部署用 `VITE_FOLIA_WEB_SOURCES` 接它的网页模块，见 [外部网页音源模块](docs/folium/web-sources.md)。没接网易云时，歌词仍可经匿名歌词保底从各平台网页接口取到。
-
-### 直接下载
-
-- **Windows / macOS / Linux**: 最新版本的安装包请前往 [Releases 页面](https://github.com/chthollyphile/folia-major/releases/latest) 下载。
-- **Arch Linux**: 可通过 AUR 获取 [folia-major-bin](https://aur.archlinux.org/packages/folia-major-bin)。
-- **Flatpak**: 社区提供的第三方 flatpak，详情见 [Flatpark](https://flatpark.org/apps/top.izuna.foliamajor/)。
-- **Android**: 社区第三方移植版见下方 [移动端](#移动端)。
-
-> [!IMPORTANT]
-> 如果国内网络从 GitHub Releases 下载较慢，可以使用 [夸克网盘](https://pan.quark.cn/s/6e4c6fa3bc6f) 或 [百度云](https://pan.baidu.com/s/1f0x3g-8PMcNCO-TJ5z1rPw?pwd=flia) 下载。网盘链接仅提供 Windows 与 Apple silicon 的正式版安装包.
+### 通用排错提示
 
 > [!WARNING]
 > **装了卡巴斯基，Folia 打开后是黑窗口并弹出崩溃提示？**
 >
 > 卡巴斯基不认识没有代码签名的 `Folia.exe`，会把它放进受限制的组，由「系统监控」拦下页面进程。
 >
-> 解决办法：在卡巴斯基的「受信任的应用程序」里添加 `Folia.exe`，并勾选「不监控应用程序活动」，然后退出 Folia 再重新打开。只把信任组改成「受信任」不管用。详见 [#1346](https://github.com/chthollyphile/folia-major/issues/1346)。
+> 解决办法：在卡巴斯基的「受信任的应用程序」里添加 `Folia.exe`，并勾选「不监控应用程序活动」，然后退出 Folia 再重新打开。
 
-Linux 包、Wayland / Hyprland 遥控窗和桌面端细节见 [技术与开发说明](docs/technical.md)。
-
-### 移动端
-
-| 方式 | 说明 |
-| --- | --- |
-| **PWA（推荐）** | 部署 Web 版本或自托管版本后，在 Chrome for Android / iOS Safari 中将网页添加到主屏幕，即可作为 PWA 应用使用。 |
-| **社区移植版（Android）** | [furry-maimai-fork/folia-lite](https://github.com/furry-maimai-fork/folia-lite) · [whycfawa/folia-android](https://github.com/whycfawa/folia-android) |
-| **自行打包（Android）** | 有一定技术基础的用户可以用 Capacitor 将 Web 版本打包为可安装的 APK，参考示范仓库 [chthollyphile/folia-sonnet](https://github.com/chthollyphile/folia-sonnet)。 |
-
-> [!NOTE]
-> 社区移植版均为第三方项目，由社区自发维护，功能会与官方 PC 版存在差异。使用中遇到问题请反馈到对应的社区仓库。
-
+- Linux 包、Wayland / Hyprland 遥控窗和桌面端细节见 [技术与开发说明](docs/technical.md)。
+- 移动端社区移植版（Android PWA 等）均为第三方项目，且无法使用本修改版的桌面端 Apple Music 本地伴侣服务。
 ## 文档与开发
 
 更完整的使用说明请访问 [Folia Guide](https://folia-site.cielaniska.top/guide/)。
@@ -262,6 +313,13 @@ Folia 会读取音频文件元数据、同目录歌词和封面，并可通过�
 
 本项目接入了 [Apple Music-like Lyrics TTML 逐词歌词库](https://github.com/amll-dev/amll-ttml-db) 以提供高质量的歌词文件，感谢此歌词库的作者和贡献者们。
 
+## 许可证与修改声明
+
+- 原项目 [Folia](https://github.com/chthollyphile/folia-major) 版权归原作者及所有贡献者所有，基于 `AGPL-3.0` 许可证开源；本仓库为其修改版本，继续遵循 `AGPL-3.0` 许可证发布，完整修改记录见 [Commits](https://github.com/BilKalC/folia-major/commits/main)。
+- **关于自动更新**：本修改版构建的默认更新源指向官方仓库。为防止官方新版覆盖掉你的 Apple Music 排序功能，安装后请在「设置」中关闭自动更新与更新检查。
+- **关于第三方模型与资源**：笔顺书写模型（bihua `full6`/`own2`）按 CC BY-NC-ND 4.0 发布，其随应用分发的特许授权仅覆盖 Folia 官方版本，本非官方修改版不主张亦不转授该特许授权。若安装包未附带笔顺权重，仅「雾笺」逐字笔顺等特效不可用，不影响音乐播放、Apple Music 登录与资料库排序。
+- 音乐流媒体、歌词与封面版权均归 Apple 及相关权利人所有；本修改版不绕过任何 DRM 或付费墙，使用者需自行拥有合法的 Apple Music 订阅。
+
 ## 许可证
 
-本项目基于 `AGPL-3.0` 许可证开源。
+本项目基于 `AGPL-3.0` 许可证开源（修改版同样遵循 AGPL-3.0 开源义务）。
