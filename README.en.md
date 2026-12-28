@@ -1,33 +1,88 @@
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/b5d0e863-48be-497b-b0e9-4bd8d8ce9bf0" alt="Folia" width="100%" />
+  <img src="./img/apple-music-sort-banner.png" alt="Folia · Apple Music Library Sort" width="100%" />
 </p>
 
 <div align="center">
-<a href="https://trendshift.io/repositories/71740?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-71740" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/71740" alt="chthollyphile%2Ffolia-major | Trendshift" width="250" height="55"/></a>
 
-# Folia
+# Folia · Apple Music Library Sort Edition
 
 Lyrics Reimagined // 辞曲新境
 
+Unofficial personal fork of [chthollyphile/folia-major](https://github.com/chthollyphile/folia-major) (AGPL-3.0)
+
 [简体中文](README.md) | English
 
-[![GitHub release](https://img.shields.io/github/v/release/chthollyphile/folia-major?label=release)](https://github.com/chthollyphile/folia-major/releases)
-[![License](https://img.shields.io/github/license/chthollyphile/folia-major)](https://github.com/chthollyphile/folia-major/blob/main/LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/chthollyphile/folia-major?style=social)](https://github.com/chthollyphile/folia-major/stargazers)
+[![GitHub release](https://img.shields.io/github/v/release/BilKalC/folia-major?label=this%20fork)](https://github.com/BilKalC/folia-major/releases)
+[![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](./LICENSE)
+[![Upstream](https://img.shields.io/github/stars/chthollyphile/folia-major?style=social&label=Upstream%20Folia)](https://github.com/chthollyphile/folia-major)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D24-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/chthollyphile/folia-major)
 [![Discord](https://img.shields.io/discord/1541051241822687232?logo=discord&logoColor=white&label=Join%20our%20Discord)](https://discord.gg/dMDBTHxeKd)
 [![All Contributors](https://img.shields.io/badge/all_contributors-132-orange.svg?style=flat-square)](CONTRIBUTORS.md)
 
+[What's New](#-whats-new-in-this-fork)
+·
+[Download This Fork](https://github.com/BilKalC/folia-major/releases)
+·
 [Get Folia](#get-folia)
 ·
-[Deploy to Vercel](https://vercel.com/new/clone?repository-url=https://github.com/chthollyphile/folia-major)
-·
-[User Guide](https://folia-site.cielaniska.top/guide/)
+[Official User Guide](https://folia-site.cielaniska.top/guide/)
 ·
 [Technical Notes](docs/technical.md)
 
 </div>
+
+
+> [!IMPORTANT]
+> **Unofficial fork notice**
+> This repository is a personal modification of [chthollyphile/folia-major](https://github.com/chthollyphile/folia-major) (AGPL-3.0) and is **not affiliated with the official Folia team**.
+> It keeps all original playback and lyric animation features, and adds an **"All Songs" shortcut and "Date Added / Title" sorting for the Apple Music library on desktop**, filling the gap where even Apple's own desktop Music app lacks "Sort by Date Added".
+
+## ✨ What's new in this fork
+
+With Apple Music in Folia upstream, browsing revolves around albums and recommended playlists. Even Apple's official desktop Music app cannot sort your entire library by date added (only music.apple.com offers it). This fork brings that capability to Folia.
+
+| Scenario | Upstream Folia | This fork |
+| --- | --- | --- |
+| Open your entire Apple Music library | No direct entry; browse albums/playlists or use the web | Pinned **"All Songs"** entry in the library directory, one click to open |
+| Sort by **Date Added** (newest additions first) | Not supported | Supported (ordered directly by the Apple Music API) |
+| Sort by **Title** | Not supported | Supported (sorted by song title) |
+| Remember your sort choice across restarts | — | Automatically remembered, stored separately from local-folder sorting |
+
+### Preview
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="./img/apple-music-all-songs.png" alt="All Songs entry in Apple Music library" />
+      <p align="center"><sub><strong>① "04 All Songs" added to the library directory</strong> — opens your whole library without switching your current tab</sub></p>
+    </td>
+    <td width="50%">
+      <img src="./img/apple-music-sort-menu.png" alt="Sort menu with Date Added and Title" />
+      <p align="center"><sub><strong>② Sort menu supports "Date Added" and "Title"</strong> — returned in server-side order by Apple Music</sub></p>
+    </td>
+  </tr>
+</table>
+
+### Quick start (3 steps)
+
+1. **Open "All Songs"**: After signing in to Apple Music, go to **Library (资料库)**. At the bottom of the directory list on the right (and in the sidebar's **Shortcuts / 直达**) you'll find **04 All Songs (全部歌曲)**. Clicking it opens your entire library **without changing your active tab**.
+2. **Change the sort order** (whichever you prefer):
+   - Click the **sort icon button** (calendar / text icon) on the track list toolbar and choose **Date Added (添加时间)** or **Title (标题)**;
+   - In the Bravais bookshelf / wide info-bar layout, click the **Date Added / Title** toggle directly in the collection header, or pick it from the bottom of the **⋯** menu;
+   - Open the **List (列表)** panel and use the sort dropdown at the top.
+3. **Command palette (keyboard-first)**: Press `Ctrl + K` (`Cmd + K` on macOS) and search for "Sort by date added" / "Sort by title" (in Chinese UI: 「按添加时间排序」/「按标题排序」) to switch instantly.
+
+> [!NOTE]
+> - Sort order is **computed and returned by the Apple Music API** (Date Added shows newest additions first; Title follows the platform's alphabetical order), so online sorting offers these two fields without a local ascending/descending flip button. Switching order re-fetches from Apple Music — large libraries may take a few seconds.
+> - **Requirements**: **Desktop installed build (Windows / macOS)** with your own Apple Music account and active subscription. Apple Music playback relies on a local companion service: if login reports `Apple Music runtime-unavailable`, make sure you installed the full desktop installer (not just extracted web files).
+> - **Unsigned installer**: Installers are not code-signed with a paid certificate. If Windows SmartScreen shows "Unknown publisher", click **More info → Run anyway**.
+
+### Download this fork
+
+> [!TIP]
+> - **GitHub Releases**: Go to [this repository's Releases](https://github.com/BilKalC/folia-major/releases) and pick a build published under `BilKalC/folia-major`.
+> - Run from source: clone this repo, then run `npm ci` and `npm run dev:electron`.
 
 ## About
 
@@ -40,10 +95,7 @@ To use Folia on a phone or in a browser, [deploy the web app to Vercel in one cl
 ## Quick download
 
 > [!TIP]
-> - **GitHub**: [Latest Release](https://github.com/chthollyphile/folia-major/releases/latest) has installers for Windows, macOS, and Linux.
-> - **Cloud drives** (faster in mainland China): [Quark](https://pan.quark.cn/s/6e4c6fa3bc6f) · [Baidu](https://pan.baidu.com/s/1f0x3g-8PMcNCO-TJ5z1rPw?pwd=flia) (code `flia`). Stable installers for Windows and Apple silicon only.
->
-> For other options (web deployment, Docker, AUR, Flatpak, mobile), see [Get Folia](#get-folia) below.
+> - **This fork**: Download from [this repository's Releases](https://github.com/BilKalC/folia-major/releases). Links under [Get Folia](#get-folia) to upstream releases, cloud drives, and Vercel point to the **official upstream build**, which does **not** include this sorting feature.
 
 ## Showcase
 
@@ -54,7 +106,7 @@ To use Folia on a phone or in a browser, [deploy the web app to Vercel in one cl
 Try Folia in your browser: [folia.tangbot.xyz](https://folia.tangbot.xyz/)
 
 > [!NOTE]
-> This is a community-hosted demo, for trying Folia out only. It is deployed from [maimai993/folia-sonnet](https://github.com/maimai993/folia-sonnet) and includes the community author's own changes, so it is not identical to the official web version. Please report any issues to that community repository. For everyday use, download the desktop app or deploy your own instance.
+> This is a community-hosted demo of an independent third-party fork and **does not include this fork's Apple Music library sorting feature**. For trying it out only. It is deployed from [maimai993/folia-sonnet](https://github.com/maimai993/folia-sonnet) and includes the community author's own changes, so it is not identical to the official web version. Please report any issues to that community repository. For everyday use, download the desktop app or deploy your own instance.
 
 ### Demo videos
 
@@ -134,54 +186,50 @@ Each lyric animation has its own typography, mood, and tunable parameters, givin
 
 ## Get Folia
 
-The desktop app bundles both frontend and backend, so it works right after install.
+> [!IMPORTANT]
+> This section prioritizes **this fork (with Apple Music library sorting)**. Upstream official releases, Quark/Baidu cloud drives, and Vercel/Cloudflare one-click deploy buttons produce **official upstream builds** that do **not** contain this fork's sorting features.
 
-### One-click deployment
+### Download this fork (desktop installers)
 
-To put the web app online quickly, follow the [Vercel deployment guide](https://folia-site.cielaniska.top/guide/deploy-vercel).
+- **Windows / macOS / Linux**: Visit [this repository's Releases](https://github.com/BilKalC/folia-major/releases) to download published installers.
+- **Build it yourself**: Clone this repository and run `npm ci`, then use the desktop packaging scripts in `package.json` (`npm run build:electron*`). You can also run `Publish Cielo Canary` manually in this fork's GitHub Actions to produce installers in the cloud.
+- **Apple Music support**: Apple Music relies on a native local companion (WebView2 host on Windows, native helper on macOS), which ships only with desktop builds.
+
+<details>
+<summary>Official upstream downloads / cloud drives / Web deployment (NO fork sorting features — click to expand)</summary>
+
+### Official upstream direct download
+
+- **Windows / macOS / Linux**: Latest installers on the [official Releases page](https://github.com/chthollyphile/folia-major/releases/latest).
+- **Arch Linux**: [folia-major-bin](https://aur.archlinux.org/packages/folia-major-bin) via AUR.
+- **Flatpak**: Third-party community Flatpak on [Flatpark](https://flatpark.org/apps/top.izuna.foliamajor/).
+
+> [!IMPORTANT]
+> For mainland China users with slow GitHub downloads, the upstream provides [Quark](https://pan.quark.cn/s/6e4c6fa3bc6f) or [Baidu](https://pan.baidu.com/s/1f0x3g-8PMcNCO-TJ5z1rPw?pwd=flia) (code `flia`). These host **official** installers only (Windows & Apple silicon), without this fork's changes.
+
+### Official Web deployment (Vercel / Cloudflare / Docker)
+
+Web builds do not include the desktop Apple Music companion, so they cannot run this fork's desktop Apple Music library flow. If you only want web playback for other sources (Kugou, QQ Music, etc.), refer to the official web deployment guides:
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/chthollyphile/folia-major)
 
-Folia also deploys to Cloudflare in one click; adapt the Vercel guide accordingly.
-
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/chthollyphile/folia-major)
 
-On Vercel and Cloudflare, QQ Music no longer needs a separate, always-on API instance: set `VITE_QQ_API_BASE` to `/api/qq` and add a `QQ_SESSION_SECRET` (a server-side secret, **without the `VITE_` prefix**). This setup supports login by scanning a QR code with WeChat or mobile QQ (mobile QQ requires qq-music-api 3.3.3 or later), and you must log in before playback. On Cloudflare you can also bind a Durable Object so QQ QR login uses a long-lived connection and gains QR login with the QQ Music app. For full steps, platform differences, and troubleshooting, see the [QQ Music deployment guide](docs/qq-music-deployment.md) (Chinese).
+- [Vercel guide](https://folia-site.cielaniska.top/guide/deploy-vercel) (replace the repository URL with your own fork if deploying your fork)
+- [Docker Compose](deploy/docker/README.md)
 
-Self-hosters can use the [Docker Compose full-stack deployment](deploy/docker/README.md). Access to local music folders requires a trusted HTTPS secure context; the deployment docs cover NAS reverse proxies and certificate requirements.
+</details>
 
-The web build and the Docker stack come with Kugou and QQ Music; NetEase Cloud Music no longer ships with Folia. To use it in a web deployment of your own, we recommend the community mod [folium-netease](https://github.com/irtrdr/folium-netease) (maintained by a third party): on Docker, use its image and Compose override file (see [NetEase Cloud Music in the Docker docs](deploy/docker/README.md#网易云), Chinese); on Vercel, Cloudflare and other static deployments, load its web module through `VITE_FOLIA_WEB_SOURCES` (see [External web source modules](docs/folium/web-sources.md), Chinese). Without it, lyrics can still come from the platforms' web endpoints through the anonymous lyric fallback.
-
-### Direct download
-
-- **Windows / macOS / Linux**: Download the latest installers from the [Releases page](https://github.com/chthollyphile/folia-major/releases/latest).
-- **Arch Linux**: Install [folia-major-bin](https://aur.archlinux.org/packages/folia-major-bin) from the AUR.
-- **Flatpak**: A community-maintained third-party Flatpak is available on [Flatpark](https://flatpark.org/apps/top.izuna.foliamajor/).
-- **Android**: Third-party community ports are listed under [Mobile](#mobile) below.
-
-> [!IMPORTANT]
-> If GitHub Releases is slow from mainland China, download from [Quark](https://pan.quark.cn/s/6e4c6fa3bc6f) or [Baidu](https://pan.baidu.com/s/1f0x3g-8PMcNCO-TJ5z1rPw?pwd=flia) instead. These links host stable installers for Windows and Apple silicon only.
+### General troubleshooting
 
 > [!WARNING]
 > **Kaspersky installed, and Folia opens to a black window with a crash dialog?**
 >
-> Kaspersky does not recognize the unsigned `Folia.exe`, puts it in a restricted group, and its System Watcher stops the page process.
+> Kaspersky does not recognize unsigned `Folia.exe` binaries and blocks page processes via System Watcher.
 >
-> Fix: in Kaspersky, add `Folia.exe` to "Trusted applications" and tick "Do not monitor application activity", then quit Folia and open it again. Moving it to the Trusted group alone does not help. See [#1346](https://github.com/chthollyphile/folia-major/issues/1346).
+> Fix: in Kaspersky, add `Folia.exe` to "Trusted applications" and tick "Do not monitor application activity", then quit Folia and reopen it.
 
-For Linux packages, the Wayland / Hyprland remote control window, and other desktop details, see [Technical Notes](docs/technical.md) (Chinese).
-
-### Mobile
-
-| Option | Details |
-| --- | --- |
-| **PWA (recommended)** | Deploy the web or self-hosted version, then add it to your home screen from Chrome for Android or iOS Safari to use it as a PWA. |
-| **Community ports (Android)** | [maimai993/folia-sonnet](https://github.com/maimai993/folia-sonnet) · [whycfawa/folia-android](https://github.com/whycfawa/folia-android) |
-| **Build it yourself (Android)** | If you are comfortable with the tooling, package the web version as an installable APK with Capacitor. See the example repository [chthollyphile/folia-sonnet](https://github.com/chthollyphile/folia-sonnet). |
-
-> [!NOTE]
-> Community ports are third-party projects maintained independently by the community, and their features differ from the official desktop version. Please report any issues to the corresponding repository.
-
+- For Linux packages, Wayland / Hyprland details, and mobile community ports (Android PWA etc.), see upstream [Technical Notes](docs/technical.md) (Chinese) and [official Get Folia](https://github.com/chthollyphile/folia-major#获取方式). Mobile community ports cannot use the desktop Apple Music companion service.
 ## Documentation and development
 
 For the full user guide, visit [Folia Guide](https://folia-site.cielaniska.top/guide/).
@@ -261,6 +309,13 @@ Special thanks to these projects and resources:
 
 Folia uses the [Apple Music-like Lyrics TTML word-by-word lyrics database](https://github.com/amll-dev/amll-ttml-db) for high-quality lyric files. Thanks to its authors and contributors.
 
+## Modification & licensing notes
+
+- Original project [Folia](https://github.com/chthollyphile/folia-major) belongs to its original author and contributors, licensed under `AGPL-3.0`. This modified fork is also distributed under `AGPL-3.0`; full change history is available in [Commits](https://github.com/BilKalC/folia-major/commits/main).
+- **Auto-updates**: Builds from this fork point their updater feed to the upstream official repository. To avoid being auto-updated back to the official version (which lacks this sorting feature), turn off automatic update checks in **Settings** after installing.
+- **Third-party models & assets**: The bihua stroke-order models (`full6`/`own2`) are licensed under CC BY-NC-ND 4.0, and their special distribution grant covers **official Folia releases only**. This unofficial fork claims and grants no rights to redistribute those weights. If they are absent from a package, only stroke-order lyric effects such as "雾笺" are unavailable — music playback, Apple Music sign-in, and library sorting are unaffected.
+- Streaming audio, lyrics, and cover art belong to Apple and their respective rights holders. This fork does not bypass DRM or paywalls; you must have your own valid Apple Music subscription.
+
 ## License
 
-Folia is open source under the `AGPL-3.0` license.
+This fork and Folia are open source under the `AGPL-3.0` license.
