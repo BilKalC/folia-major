@@ -49,28 +49,28 @@ With Apple Music in Folia upstream, browsing revolves around albums and recommen
 | Sort by **Title** | Not supported | Supported (sorted by song title) |
 | Remember your sort choice across restarts | — | Automatically remembered, stored separately from local-folder sorting |
 
-### Preview
+### Screenshots (real development build)
 
 <table>
   <tr>
     <td width="50%">
-      <img src="./img/apple-music-all-songs.png" alt="All Songs entry in Apple Music library" />
-      <p align="center"><sub><strong>① "04 All Songs" added to the library directory</strong> — opens your whole library without switching your current tab</sub></p>
+      <img src="./img/apple-music-all-songs.png" alt="All Songs page with track list (real screenshot)" />
+      <p align="center"><sub><strong>① Open "All Songs" in one click</strong> — all Apple Music library songs in one place (track list panel on the right)</sub></p>
     </td>
     <td width="50%">
-      <img src="./img/apple-music-sort-menu.png" alt="Sort menu with Date Added and Title" />
-      <p align="center"><sub><strong>② Sort menu supports "Date Added" and "Title"</strong> — returned in server-side order by Apple Music</sub></p>
+      <img src="./img/apple-music-sort-menu.png" alt="Sort menu with Date Added and Title (real screenshot)" />
+      <p align="center"><sub><strong>② Sort menu supports "Date Added" and "Title"</strong> — click the sort icon at the top of the track list; ordered server-side by Apple Music</sub></p>
     </td>
   </tr>
 </table>
+<!-- Real screenshots captured from the modified Electron development build signed in to an Apple Music account. -->
 
 ### Quick start (3 steps)
 
-1. **Open "All Songs"**: After signing in to Apple Music, go to **Library (资料库)**. At the bottom of the directory list on the right (and in the sidebar's **Shortcuts / 直达**) you'll find **04 All Songs (全部歌曲)**. Clicking it opens your entire library **without changing your active tab**.
+1. **Open "All Songs"**: After signing in to Apple Music, on the **Apple Music** tab in the default Bravais layout, you'll find **04 All Songs (全部歌曲)** below `01 歌单 / 02 推荐 / 03 专辑` (and under **Shortcuts / 直达**). In the **Grid (网格)** layout, click the **All Songs (全部歌曲)** card.
 2. **Change the sort order** (whichever you prefer):
-   - Click the **sort icon button** (calendar / text icon) on the track list toolbar and choose **Date Added (添加时间)** or **Title (标题)**;
-   - In the Bravais bookshelf / wide info-bar layout, click the **Date Added / Title** toggle directly in the collection header, or pick it from the bottom of the **⋯** menu;
-   - Open the **List (列表)** panel and use the sort dropdown at the top.
+   - In the **Grid** view, click **View Tracks (查看曲目)** at the bottom right, then click the **sort icon button** (calendar icon) at the top of the track panel and pick **Date Added (添加时间)** or **Title (标题)** (shown in the screenshots above);
+   - In the **Bravais** view, click the **Date Added / Title** toggle right in the middle info bar, use the **⋯** menu, or open **List (列表)** and use the dropdown at the top.
 3. **Command palette (keyboard-first)**: Press `Ctrl + K` (`Cmd + K` on macOS) and search for "Sort by date added" / "Sort by title" (in Chinese UI: 「按添加时间排序」/「按标题排序」) to switch instantly.
 
 > [!NOTE]
@@ -81,7 +81,7 @@ With Apple Music in Folia upstream, browsing revolves around albums and recommen
 ### Download this fork
 
 > [!TIP]
-> - **GitHub Releases**: Go to [this repository's Releases](https://github.com/BilKalC/folia-major/releases) and pick a build published under `BilKalC/folia-major`.
+> - **GitHub Releases**: Go to [this repository's Releases](https://github.com/BilKalC/folia-major/releases) — latest is [`v0.8.6-apple-sort.1`](https://github.com/BilKalC/folia-major/releases/tag/v0.8.6-apple-sort.1) (`Folia-Setup-*.exe` for Windows; `-arm64.dmg` for Apple Silicon Macs, `-x64.dmg` for Intel Macs).
 > - Run from source: clone this repo, then run `npm ci` and `npm run dev:electron`.
 
 ## About

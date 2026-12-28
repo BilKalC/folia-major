@@ -51,29 +51,28 @@ Lyrics Reimagined // 辞曲新境
 | 按「标题」排序资料库 | 不支持 | 支持（按歌名排序） |
 | 重开软件记住排序方式 | — | 自动记忆，且与本地文件夹的排序互不干扰 |
 
-### 功能示意
+### 实机截图（开发端真实运行画面）
 
-<!-- 当前为 UI 示意图；如需替换为真机截图，同名覆盖 img/apple-music-all-songs.png 与 img/apple-music-sort-menu.png 即可 -->
 <table>
   <tr>
     <td width="50%">
-      <img src="./img/apple-music-all-songs.png" alt="资料库新增「04 全部歌曲」入口" />
-      <p align="center"><sub><strong>① 资料库目录新增「04 全部歌曲」</strong>，点击直接打开整个曲库，不切换当前页签</sub></p>
+      <img src="./img/apple-music-all-songs.png" alt="全部歌曲页面与曲目列表实机截图" />
+      <p align="center"><sub><strong>① 一键打开「全部歌曲」</strong>：从资料库目录的「04 全部歌曲」进入后，整个 Apple Music 曲库集中展示（右侧面板为曲目列表）</sub></p>
     </td>
     <td width="50%">
-      <img src="./img/apple-music-sort-menu.png" alt="排序菜单支持「添加时间」与「标题」" />
-      <p align="center"><sub><strong>② 排序菜单支持「添加时间」与「标题」</strong>，由 Apple Music 服务端排序返回</sub></p>
+      <img src="./img/apple-music-sort-menu.png" alt="排序菜单支持「添加时间」与「标题」实机截图" />
+      <p align="center"><sub><strong>② 排序菜单支持「添加时间」与「标题」</strong>：点曲目列表右上角的排序图标即可切换，顺序由 Apple Music 服务端直接返回</sub></p>
     </td>
   </tr>
 </table>
+<!-- 截图来自本修改版 Electron 开发端真实运行界面（登录个人 Apple Music 账号实测）。 -->
 
 ### 三步上手
 
-1. **找到「全部歌曲」入口**：登录 Apple Music 后进入「资料库」，在右侧目录列表的最下方（侧栏「直达」里也有）会看到 **04 全部歌曲**。点击它会直接打开你的整个 Apple Music 曲库，**不会切换或打乱你当前所在的页签**。
+1. **找到「全部歌曲」入口**：登录 Apple Music 后，默认 Bravais 界面的 **Apple Music** 页签下，目录列表（`01 歌单` / `02 推荐` / `03 专辑` 下方）有 **04 全部歌曲**，下方「直达」区也有「全部歌曲」入口；「网格」界面则点 **全部歌曲** 卡片即可。打开后就是你的整个 Apple Music 曲库。
 2. **切换排序方式**（三种位置随便挑顺手的）：
-   - 点列表工具栏右侧的**排序图标按钮**（日历/字母图标），在弹出的菜单里选 **添加时间** 或 **标题**；
-   - 在 Bravais 书背/宽信息条视图下，直接点标题信息区的 **添加时间 / 标题** 切换按钮，或点「⋯」菜单底部的同名选项；
-   - 打开 **「列表」面板**，用顶部的排序下拉框切换。
+   - 在「网格（Grid）」集合页点右下角**「查看曲目」**打开右侧曲目面板，点右上角的**排序图标按钮**（日历图标），在菜单里勾选 **添加时间** 或 **标题**（即上方实机截图所示）；
+   - 在默认 **Bravais** 视图打开「全部歌曲」后，直接点中间信息条上的 **添加时间 / 标题** 切换按钮，或点「⋯」菜单里的同名选项，也可以打开「列表」用顶部下拉框切换。
 3. **命令面板（键盘党）**：按 `Ctrl + K`（macOS 为 `Cmd + K`）打开命令面板，输入「添加时间」或「按标题」，直接执行 **「按添加时间排序」** 或 **「按标题排序」**。
 
 > [!NOTE]
@@ -84,7 +83,7 @@ Lyrics Reimagined // 辞曲新境
 ### 下载本修改版
 
 > [!TIP]
-> - **GitHub Releases**：[前往本仓库 Releases 下载](https://github.com/BilKalC/folia-major/releases)（认准 `BilKalC/folia-major` 名下发布、并附带说明的安装包）。
+> - **GitHub Releases**：[前往本仓库 Releases 下载](https://github.com/BilKalC/folia-major/releases)（当前最新版：[`v0.8.6-apple-sort.1`](https://github.com/BilKalC/folia-major/releases/tag/v0.8.6-apple-sort.1)，Windows 下载 `Folia-Setup-*.exe`，macOS 按芯片选 `-arm64.dmg` 或 `-x64.dmg`）。
 > - 只想自己用、不想找安装包，也可以在本地克隆本仓库后运行源码版：`npm ci` 后执行 `npm run dev:electron`。
 
 ## 项目简介
